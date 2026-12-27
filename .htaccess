@@ -1,0 +1,26 @@
+Options -Indexes
+DirectoryIndex index.php
+
+# Dossier .git laissé par un import GitHub, et autres éléments cachés
+<IfModule mod_alias.c>
+    RedirectMatch 404 "/\.(?!well-known)"
+</IfModule>
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule "(^|/)\.(?!well-known)" - [F]
+</IfModule>
+
+# Fichiers cachés et guide du dépôt
+<FilesMatch "^\.|\.(md|json|sql)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Pour forcer HTTPS, retire le # des deux lignes suivantes une fois le certificat actif.
+# RewriteCond %{HTTPS} !=on
+# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]

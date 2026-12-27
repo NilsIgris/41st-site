@@ -1,0 +1,14 @@
+# Propre à chaque installation : ne doit jamais partir sur GitHub
+/app/config.php
+/stockage/*
+!/stockage/.htaccess
+!/stockage/index.php
+donnees-privees*.json
+*.sql
+*.log
+
+# Fichiers du système et des éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
