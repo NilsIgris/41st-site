@@ -22,6 +22,7 @@ debut('Connexion', '', '', '', true);
 <?= saisie('identifiant', 'Matricule', champ('identifiant', 60), ['required' => 1, 'autofocus' => 1, 'autocomplete' => 'username', 'maxlength' => 60, 'placeholder' => '55-50']) ?>
 <?= saisie('mdp', 'Mot de passe', '', ['type' => 'password', 'required' => 1, 'autocomplete' => 'current-password']) ?>
 <button class="btn primary">Se connecter</button>
-<p class="muted">Pas encore de compte, ou mot de passe oublié ? Demande à un officier supérieur ou à un membre du staff.</p>
+<a class="btn" href="<?= url('inscription') ?>">Créer un compte</a>
+<p class="muted">Mot de passe oublié ? Demande à un officier supérieur ou à un membre du staff.</p>
 </form></div>
 <?php fin();

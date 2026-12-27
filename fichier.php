@@ -10,7 +10,7 @@ if (!installe()) {
 try {
     demarrer_session();
     $u = utilisateur();
-    $f = $u && !$u['compte']['doit_changer']
+    $f = $u && !$u['compte']['doit_changer'] && !sans_droits()
         ? ligne('SELECT f.*, d.reserve_officiers, d.supprime_le FROM {fichiers} f JOIN {documents} d ON d.id = f.document_id WHERE f.id = ?', [param_id()])
         : null;
     $chemin = $f ? dossier_stockage() . '/' . basename($f['stockage']) : '';

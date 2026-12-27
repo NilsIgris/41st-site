@@ -23,7 +23,7 @@ if (est_post()) {
         }
         $n = $creer($m);
         if (!$n) {
-            throw new ErreurMetier('L’identifiant ' . identifiant_membre($m) . ' est déjà utilisé par un autre compte.');
+            throw new ErreurMetier('L’identifiant ' . identifiant_membre($m) . ' est déjà pris. Regarde dans les inscriptions à traiter.');
         }
         $nouveaux[] = $n;
     } elseif ($action === 'creer_tous') {
@@ -37,7 +37,7 @@ if (est_post()) {
             }
         }
         if ($sautes) {
-            message('erreur', 'Identifiant déjà pris, compte non créé : ' . implode(', ', $sautes) . '.');
+            message('erreur', 'Compte non créé, car l’identifiant est déjà pris (peut-être par une inscription à traiter) : ' . implode(', ', $sautes) . '.');
         }
     } elseif ($action === 'creer_staff') {
         $nom = champ('nom', 60);
@@ -52,6 +52,14 @@ if (est_post()) {
         inserer('comptes', ['identifiant' => $ident, 'nom' => $nom, 'staff' => 1, 'mot_de_passe' => password_hash($mdp, PASSWORD_DEFAULT), 'cree_le' => maintenant()]);
         journal('Compte Staff créé', $nom);
         $nouveaux[] = [$nom . ' (Staff)', $ident, $mdp];
+    } elseif ($action === 'relier') {
+        $mid = champ_id('membre');
+        if (!$mid) {
+            throw new ErreurMetier('Choisis la fiche à relier.');
+        }
+        $ident = transaction(static fn() => relier_compte((int) champ_id('compte'), $mid));
+        $m = membre($mid);
+        message('ok', designation($m, true) . ' a maintenant les droits de son grade : ' . ROLES[role_de(['compte' => ['staff' => 0], 'membre' => $m])] . '. Son identifiant de connexion est ' . $ident . '.');
     } else {
         $c = ligne('SELECT * FROM {comptes} WHERE id = ?', [(int) champ_id('compte')]);
         if (!$c) {
@@ -94,10 +102,12 @@ if (est_post()) {
 $provisoires = $_SESSION['provisoires'] ?? [];
 unset($_SESSION['provisoires']);
 $comptes = [];
-$libres = [];
+$libres = $attente = [];
 foreach (lignes('SELECT * FROM {comptes} ORDER BY identifiant') as $c) {
     if ($c['membre_id']) {
         $comptes[(int) $c['membre_id']] = $c;
+    } elseif (!$c['staff']) {
+        $attente[] = $c;
     } else {
         $libres[] = $c;
     }
@@ -108,6 +118,28 @@ debut('Comptes', 'Administration', 'Les droits suivent le grade et le poste du m
 if ($provisoires) {
     $t = implode("\n", array_map(static fn($p) => $p[0] . ' : identifiant ' . $p[1] . ', mot de passe provisoire ' . $p[2], $provisoires));
     echo '<section class="provisoires"><h2>Mots de passe provisoires</h2><p>Affichés une seule fois. Transmets chacun en privé : il sera changé à la première connexion.</p><textarea id="prov" readonly rows="', min(16, count($provisoires) + 1), '" aria-label="Mots de passe provisoires">', "\n", h($t), '</textarea><button type="button" class="btn primary" data-copier="prov" hidden>Tout copier</button></section>';
+}
+if ($attente) {
+    $choix_membres = options_membres($sans);
+    echo '<section class="provisoires"><h2>Inscriptions à traiter (', count($attente), ')</h2><p>N’importe qui peut saisir le matricule d’un autre : vérifie en jeu ou sur Discord que c’est bien la bonne personne. Relier le compte à une fiche lui donne aussitôt les droits de son grade et de son poste.</p>';
+    foreach ($attente as $c) {
+        $propose = '';
+        foreach ($sans as $m) {
+            if (identifiant_membre($m) === $c['identifiant']) {
+                $propose = $m['id'];
+            }
+        }
+        echo '<article class="inscription"><div><h3>', h($c['nom'] ?: $c['identifiant']), '</h3><p class="muted">Identifiant <span class="code">', h($c['identifiant']), '</span>, inscrit le ', h(date_heure_fr($c['cree_le'])), '. ',
+            $propose !== '' ? 'Une fiche du registre porte cet identifiant.' : 'Aucune fiche libre ne porte cet identifiant.', !$c['actif'] ? ' ' . pastille('Bloqué', 'alerte') : '', '</p></div>';
+        if ($choix_membres) {
+            echo '<form method="post" class="relier">', champ_jeton(), '<input type="hidden" name="action" value="relier"><input type="hidden" name="compte" value="', (int) $c['id'], '">',
+                choix('membre', 'Fiche du registre', $choix_membres, $propose, true, 'Choisir'), '<button class="btn primary">Donner les droits</button></form>';
+        }
+        echo '<div class="boutons">', $propose === '' ? bouton(url('membre-edition', ['compte' => $c['id']]), 'Nouvelle recrue : créer sa fiche') : '',
+            confirmer('Donner le rôle Staff', 'Cette personne deviendra administrateur du site, sans être au registre.', ['action' => 'staff', 'compte' => $c['id']], 'Donner le rôle Staff'),
+            confirmer('Refuser', 'Le compte est supprimé. La personne pourra se réinscrire.', ['action' => 'supprimer', 'compte' => $c['id']], 'Refuser l’inscription'), '</div></article>';
+    }
+    echo '</section>';
 }
 if ($sans) {
     echo '<form method="post" class="bandeau">', champ_jeton(), '<input type="hidden" name="action" value="creer_tous"><p>', pluriel(count($sans), 'membre n’a pas de compte', 'membres n’ont pas de compte'), '.</p><button class="btn primary">Créer les comptes manquants</button></form>';

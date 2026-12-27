@@ -19,6 +19,9 @@ if ($u['membre']) {
         bouton(url('membre', ['id' => $u['membre']['id']]), 'Voir ma fiche', 'primary'),
         $attente ? bouton(url('propositions'), pluriel($attente, 'proposition en attente', 'propositions en attente')) : '', '</div></section>';
 }
+if (est_admin() && ($n = inscriptions_en_attente())) {
+    echo '<div class="bandeau"><p>', pluriel($n, 'inscription', 'inscriptions'), ' à traiter.</p>', bouton(url('comptes'), 'Traiter'), '</div>';
+}
 $tuiles = ['organisation' => ['Organisation', 'Qui commande quoi, avec les noms.'], 'postes' => ['Postes', 'Ce que chacun fait, et ce qu’il n’a pas le droit de faire.'],
     'documents' => ['Documents', 'Les textes et les manuels de spécialité.'], 'effectif' => ['Effectif', 'Le registre des membres, avec recherche.'],
     'medailles' => ['Médailles', 'Les distinctions et leurs récipiendaires.'], 'radio' => ['Radio', 'Codes 10-x et alphabet militaire.']];

@@ -2,7 +2,7 @@
 // Démarrage commun à toutes les pages.
 if (!defined('SITE41')) { http_response_code(404); exit; }
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 define('RACINE', dirname(__DIR__));
 
 /* Les réglages et les fichiers déposés vivent de préférence à côté du site, hors du dépôt Git

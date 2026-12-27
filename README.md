@@ -10,7 +10,9 @@ Il faut PHP 8.0 ou plus récent (`pdo_mysql`, `mbstring`, `fileinfo`) et une bas
 2. Importe ce dépôt dans le dossier web (`www`, `public_html`, ou un sous-dossier).
 3. Ouvre `https://ton-site/install.php` et remplis la page. Ajoute le fichier `donnees-privees.json`, gardé hors du dépôt.
 4. Vérifie que `https://ton-site/app/seed.php` et `https://ton-site/.git/config` répondent 403 ou 404.
-5. Dans **Administration, Comptes**, clique sur **Créer les comptes manquants**. Les mots de passe provisoires ne s'affichent qu'une fois.
+5. Les membres créent leur compte depuis la page de connexion et choisissent leur mot de passe. Le compte n'ouvre aucune page tant qu'un administrateur ne l'a pas relié à une fiche dans **Administration, Comptes**. Vérifie l'identité de la personne avant : n'importe qui peut saisir un matricule.
+
+Le bouton **Créer les comptes manquants** reste disponible pour préparer des accès avec des mots de passe provisoires, affichés une seule fois.
 
 L'installateur se verrouille dès que le site est configuré. Installe le site juste après l'import, pour que personne ne le fasse à ta place.
 
@@ -32,6 +34,7 @@ Le **grade** donne le niveau, le **poste** donne la section ou la compagnie conc
 
 | Niveau | Droits |
 | --- | --- |
+| Compte inscrit, pas encore relié | Aucun accès. |
 | Homme du rang (CT à CPL-C) | Lecture seule. |
 | Sous-officier (SGT à S-LTN) | Voit la blacklist. Propose promotions et médailles. Responsable de groupe, adjoint et chef ajoutent des documents dans leur spécialité. Chef et adjoint promeuvent jusqu'à CPL-C dans leur section. Le chef décerne la 3e classe et les deux premiers rubans. |
 | Officier (LTN à MJR) | Ajoute, modifie et supprime les documents de son périmètre. Promeut en dessous de son grade. Voit le tableau de bord et les blâmes. Officier de compagnie : 2e et 3e classes, affectations dans ses sections sauf chef de section. |

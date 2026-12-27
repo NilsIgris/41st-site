@@ -323,3 +323,8 @@ td small { display: block; }
 main:has(.registre) { max-width: 1440px; }
 .steam { font-size: .78rem; line-height: 1.5; white-space: nowrap; }
 @media (max-width: 720px) { .registre td:nth-child(9) { flex-basis: 100%; font-size: .92rem; color: var(--muted); } .registre td:nth-child(8) { font-size: .8rem; } }
+.connexion-form .btn { text-align: center; }
+.piege { position: absolute; left: -9999px; }
+.inscription { width: 100%; display: grid; gap: .8rem; padding-top: .9rem; border-top: 1px solid var(--line); }
+.relier { display: flex; flex-wrap: wrap; gap: .7rem; align-items: flex-end; }
+.relier .champ { flex: 0 1 340px; }

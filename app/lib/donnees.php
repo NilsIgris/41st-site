@@ -214,6 +214,26 @@ function faire_decoration(array $m, array $medaille, string $motif): int
     });
 }
 
+/** Relie un compte sans droits à une fiche du registre : le grade et le poste donnent alors les droits. */
+function relier_compte(int $compte_id, int $membre_id): string
+{
+    $c = ligne('SELECT * FROM {comptes} WHERE id = ? AND membre_id IS NULL AND staff = 0', [$compte_id]);
+    $m = membre($membre_id);
+    if (!$c || !$m || $m['ancien']) {
+        throw new ErreurMetier('Cette inscription a déjà été traitée, ou le membre a quitté la légion.');
+    }
+    if (valeur('SELECT id FROM {comptes} WHERE membre_id = ?', [$membre_id])) {
+        throw new ErreurMetier(designation($m) . ' a déjà un compte.');
+    }
+    $identifiant = identifiant_membre($m);
+    if (valeur('SELECT id FROM {comptes} WHERE identifiant = ? AND id <> ?', [$identifiant, $compte_id])) {
+        throw new ErreurMetier('Un autre compte utilise déjà l’identifiant ' . $identifiant . '. Traite-le d’abord.');
+    }
+    modifier('comptes', $compte_id, ['membre_id' => $membre_id, 'identifiant' => $identifiant]);
+    journal('Compte relié', designation($m, true), 'Inscription : ' . $c['identifiant'] . ($c['nom'] !== '' ? ' ' . $c['nom'] : ''));
+    return $identifiant;
+}
+
 /** Refuse toute opération qui laisserait le site sans administrateur. */
 function garantir_admin(): void
 {

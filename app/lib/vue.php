@@ -13,7 +13,8 @@ function navigation(): array
         $n['tableau'] = 'Tableau de bord';
     }
     if (est_admin()) {
-        $n['admin'] = 'Administration';
+        $attente = inscriptions_en_attente();
+        $n['admin'] = 'Administration' . ($attente ? ' (' . $attente . ')' : '');
     }
     return $n;
 }
@@ -41,9 +42,9 @@ function debut(string $titre, string $kicker = '', string $intro = '', string $a
         echo '<header class="top"><div class="wrap barre"><a class="brand" href="', url('accueil'), '"><img src="assets/img/logo-41.png" alt="" width="44" height="44"><span>41st Légion d’Élite</span></a>',
             '<div class="moi"><a href="', $u['membre'] ? url('membre', ['id' => $u['membre']['id']]) : url('mot-de-passe'), '">', h(nom_utilisateur()), '</a>',
             '<span class="role-actuel">', $u['compte']['staff'] ? 'Staff' : h(ROLES[$u['role']]), '</span>',
-            '<form method="post" action="', url('deconnexion'), '">', champ_jeton(), '<button class="lien">Se déconnecter</button></form></div></div>',
-            '<nav aria-label="Navigation principale"><div class="wrap">';
-        foreach (navigation() as $p => $nom) {
+            '<form method="post" action="', url('deconnexion'), '">', champ_jeton(), '<button class="lien">Se déconnecter</button></form></div></div>';
+        echo '<nav aria-label="Navigation principale"><div class="wrap">';
+        foreach (sans_droits() ? ['attente' => 'Mon inscription'] : navigation() as $p => $nom) {
             echo '<a href="', url($p), '"', rubrique_de($page_courante ?? '') === $p ? ' aria-current="page"' : '', '>', h($nom), '</a>';
         }
         echo '</div></nav></header>';

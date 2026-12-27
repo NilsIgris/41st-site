@@ -8,7 +8,7 @@ if (!installe()) {
     exit;
 }
 
-const PAGES = ['connexion', 'deconnexion', 'mot-de-passe', 'accueil', 'organisation', 'poste', 'postes', 'medailles', 'effectif', 'membre',
+const PAGES = ['connexion', 'inscription', 'attente', 'deconnexion', 'mot-de-passe', 'accueil', 'organisation', 'poste', 'postes', 'medailles', 'effectif', 'membre',
     'membre-edition', 'documents', 'document', 'document-edition', 'corbeille', 'promotions', 'propositions', 'promouvoir', 'decerner', 'annonce',
     'radio', 'blacklist', 'import', 'tableau', 'admin', 'comptes', 'referentiel', 'journal'];
 
@@ -34,11 +34,15 @@ try {
     if (!in_array($page_courante, PAGES, true)) {
         throw new Introuvable('Cette page n’existe pas.');
     }
-    if (!$u && $page_courante !== 'connexion') {
+    if (!$u && !in_array($page_courante, ['connexion', 'inscription'], true)) {
         rediriger(url('connexion'));
     }
     if ($u && $u['compte']['doit_changer'] && !in_array($page_courante, ['mot-de-passe', 'deconnexion'], true)) {
         rediriger(url('mot-de-passe'));
+    }
+
+    if ($u && sans_droits() && !in_array($page_courante, ['attente', 'mot-de-passe', 'deconnexion'], true)) {
+        rediriger(url('attente'));
     }
 
     require __DIR__ . '/app/pages/' . $page_courante . '.php';

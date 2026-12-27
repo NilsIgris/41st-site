@@ -6,6 +6,7 @@
      officier  ajoute, modifie et supprime les documents de son périmètre, promeut et propose
      sousoff   selon son poste : ajoute des documents, propose ; chef et adjoint promeuvent (art. 12 et 13)
      hdr       lecture seule
+     aucun     compte inscrit mais pas encore relié à une fiche : n'ouvre aucune page
      jedi      promeut dans toute la légion, dans la limite du poste occupé (art. 17)
    Le POSTE (organigramme) donne le périmètre : la section, la compagnie ou la légion.
    « Staff » est attribué sur le compte et vaut administrateur. */
@@ -13,7 +14,7 @@ if (!defined('SITE41')) { http_response_code(404); exit; }
 
 const ROLES = [
     'admin' => 'Administrateur', 'officier' => 'Officier', 'sousoff' => 'Sous-officier',
-    'hdr' => 'Homme du rang', 'jedi' => 'Jedi', 'aucun' => 'Lecture seule',
+    'hdr' => 'Homme du rang', 'jedi' => 'Jedi', 'aucun' => 'Sans droits',
 ];
 
 function role_de(array $u): string
@@ -23,6 +24,17 @@ function role_de(array $u): string
     }
     $cat = $u['membre']['categorie'] ?? null;
     return $cat === 'sup' ? 'admin' : ($cat ?? 'aucun');
+}
+
+/** Compte créé depuis la page de connexion, qu'un administrateur n'a pas encore relié à une fiche. */
+function sans_droits(): bool
+{
+    return (utilisateur()['role'] ?? 'aucun') === 'aucun';
+}
+
+function inscriptions_en_attente(): int
+{
+    return (int) valeur('SELECT COUNT(*) FROM {comptes} WHERE membre_id IS NULL AND staff = 0');
 }
 
 function est_admin(): bool

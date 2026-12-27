@@ -5,6 +5,15 @@ exiger(est_admin());
 $id = param_id();
 $m = $id ? membre_ou_erreur($id) : ['id' => 0, 'matricule' => '', 'nom' => '', 'grade_id' => null, 'grade' => null, 'categorie' => null, 'date_promo' => date('Y-m-d'), 'specialite_id' => null, 'marqueur_id' => null, 'blames' => 0,
     'steam_id' => '', 'notes' => '', 'ancien' => 0, 'jedi_grade' => '', 'jedi_specialite' => '', 'jedi_absence' => 0, 'maj_le' => ''] + array_fill_keys(array_keys(AUTORISATIONS + QUOTAS_JEDI + FORMATIONS_JEDI), 0);
+// Fiche créée depuis une inscription : matricule et nom repris, compte relié à l'enregistrement.
+$inscrit = !$id && param_id('compte') ? ligne('SELECT * FROM {comptes} WHERE id = ? AND membre_id IS NULL AND staff = 0', [param_id('compte')]) : null;
+if (!$id && param_id('compte') && !$inscrit) {
+    throw new Introuvable('Cette inscription a déjà été traitée.');
+}
+if ($inscrit) {
+    $m['matricule'] = ctype_digit($inscrit['identifiant']) ? $inscrit['identifiant'] : '';
+    $m['nom'] = $inscrit['nom'];
+}
 $original = $m;
 $cases = array_keys(AUTORISATIONS + QUOTAS_JEDI + FORMATIONS_JEDI + ['jedi_absence' => 1]);
 $erreur = '';
@@ -57,7 +66,7 @@ if (est_post()) {
         if ($d['matricule'] !== null && valeur('SELECT id FROM {membres} WHERE matricule = ? AND ancien = 0 AND id <> ?', [$d['matricule'], $id])) {
             throw new ErreurMetier('Ce matricule est déjà porté par un membre présent.');
         }
-        $id = transaction(static function () use ($id, $d, $original) {
+        $id = transaction(static function () use ($id, $d, $original, $inscrit) {
             $d['maj_le'] = maintenant();
             $code = grades()[$d['grade_id']]['code'];
             $change = (int) $original['grade_id'] !== (int) $d['grade_id'];
@@ -76,6 +85,9 @@ if (est_post()) {
                 }
             } else {
                 $id = inserer('membres', $d);
+                if ($inscrit) {
+                    relier_compte((int) $inscrit['id'], $id);
+                }
             }
             if ($change) {
                 inserer('promotions', ['membre_id' => $id, 'ancien_grade' => (string) $original['grade'], 'nouveau_grade' => $code, 'le' => $d['date_promo'] ?? date('Y-m-d'), 'par_nom' => nom_utilisateur(), 'motif' => '', 'type' => $original['id'] ? 'modification' : 'entree']);
@@ -84,13 +96,13 @@ if (est_post()) {
             garantir_admin();
             return $id;
         });
-        message('ok', $original['id'] ? 'La fiche est enregistrée.' : 'Le membre est au registre. Crée son compte dans Administration, Comptes.');
+        message('ok', $original['id'] ? 'La fiche est enregistrée.' : ($inscrit ? 'Le membre est au registre et son compte est ouvert.' : 'Le membre est au registre. Il peut créer son compte depuis la page de connexion.'));
         rediriger(url('membre', ['id' => $id]));
     } catch (ErreurMetier $e) {
         $erreur = $e->getMessage();
     }
 }
-debut($original['id'] ? 'Modifier ' . designation($original) : 'Ajouter un membre', 'Registre');
+debut($original['id'] ? 'Modifier ' . designation($original) : 'Ajouter un membre', 'Registre', $inscrit ? 'Fiche pour l’inscription de ' . ($inscrit['nom'] ?: $inscrit['identifiant']) . '. Son grade décidera de ses droits.' : '');
 if ($erreur !== '') {
     echo '<p class="message erreur" role="alert">', h($erreur), '</p>';
 }
