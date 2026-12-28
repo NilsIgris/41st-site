@@ -57,7 +57,7 @@ if (est_post()) {
 debut('Créer un compte', '', '', '', true);
 ?>
 <div class="connexion">
-<div class="connexion-tete"><img src="assets/img/logo-41.png" alt="" width="150" height="150"><h1>Créer un compte</h1><p>Un administrateur l’ouvrira après vérification.</p></div>
+<div class="connexion-tete"><img src="<?= LOGO ?>" alt="" width="190" height="190"><h1>Créer un compte</h1><p>Un administrateur l’ouvrira après vérification.</p></div>
 <form method="post" class="connexion-form"><?= champ_jeton() ?>
 <?php if ($erreur !== ''): ?><p class="message erreur" role="alert"><?= h($erreur) ?></p><?php endif ?>
 <?= saisie('matricule', 'Matricule', champ('matricule', 20), ['autofocus' => 1, 'autocomplete' => 'username', 'maxlength' => 20, 'placeholder' => '55-50', 'aide' => 'Il te servira à te connecter. Laisse vide si tu n’en as pas (Jedi).'])

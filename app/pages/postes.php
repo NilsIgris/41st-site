@@ -11,8 +11,7 @@ foreach ($rub as $nom => $fiches) {
     echo '<section class="groupe"><h2 class="group-title">', h($nom), '</h2><div class="roles">';
     foreach ($fiches as $f) {
         $points = implode("\n", array_map(static fn($l) => '- ' . preg_replace('/^[-•]\s*/u', '', trim($l)), array_filter(explode("\n", $f['points']), 'trim')));
-        echo '<article class="role"><span class="tag">', h($f['etiquette']), '</span><h3>', h($f['titre']), '</h3>', mettre_en_forme($f['intro']), mettre_en_forme($points),
-            est_admin() ? '<a class="mini" href="' . url('referentiel', ['t' => 'fiches_poste', 'id' => $f['id']]) . '">Modifier</a>' : '', '</article>';
+        echo '<article class="role"><span class="tag">', h($f['etiquette']), '</span><h3>', h($f['titre']), est_admin() ? crayon(url('referentiel', ['t' => 'fiches_poste', 'id' => $f['id']]), 'Modifier la fiche ' . $f['titre']) : '', '</h3>', mettre_en_forme($f['intro']), mettre_en_forme($points), '</article>';
     }
     echo '</div></section>';
 }

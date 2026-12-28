@@ -8,6 +8,7 @@ if (!installe()) {
     exit;
 }
 try {
+    mettre_a_jour_base();
     demarrer_session();
     $u = utilisateur();
     $f = $u && !$u['compte']['doit_changer'] && !sans_droits()

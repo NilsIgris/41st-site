@@ -5,8 +5,8 @@ exiger(peut_proposer());
 $id = param_id('membre');
 if (!$id) {
     $possibles = array_filter(membres_actuels(), static fn($m) => grades_superieurs($m) && (!est_moi($m) || est_admin()));
-    debut('Promouvoir ou proposer', 'Promotions', 'Choisis le membre. La page suivante indique les grades que tu peux donner toi-même et ceux à proposer.');
-    echo '<form method="get" class="formulaire etroit"><input type="hidden" name="p" value="promouvoir">', choix('membre', 'Membre', options_membres($possibles), '', true, 'Choisir'), '<div class="large"><button class="btn primary">Continuer</button></div></form>';
+    debut('Qui promouvoir ?', 'Promotions', 'Choisis le membre. Tu verras ensuite les grades que tu peux donner toi-même et ceux à proposer.', bouton(url('promotions'), 'Retour'));
+    choisir_membre('promouvoir', $possibles);
     fin();
     return;
 }

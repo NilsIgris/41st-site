@@ -2,6 +2,8 @@
 // Gabarit commun et petits éléments d'affichage.
 if (!defined('SITE41')) { http_response_code(404); exit; }
 
+const LOGO = 'assets/img/logo-41.png?v=' . VERSION;
+
 function navigation(): array
 {
     $n = ['accueil' => 'Accueil', 'organisation' => 'Organisation', 'postes' => 'Postes', 'medailles' => 'Médailles',
@@ -22,7 +24,7 @@ function navigation(): array
 /** Page du menu à mettre en évidence pour une page donnée. */
 function rubrique_de(string $page): string
 {
-    $r = ['poste' => 'organisation', 'membre' => 'effectif', 'membre-edition' => 'effectif', 'promouvoir' => 'promotions', 'decerner' => 'medailles',
+    $r = ['poste' => 'organisation', 'personnage' => 'effectif', 'membre' => 'effectif', 'membre-edition' => 'effectif', 'promouvoir' => 'promotions', 'decerner' => 'medailles',
         'annonce' => 'promotions', 'propositions' => 'promotions', 'document' => 'documents', 'document-edition' => 'documents', 'corbeille' => 'documents',
         'comptes' => 'admin', 'referentiel' => 'admin', 'journal' => 'admin', 'import' => 'admin'];
     return $r[$page] ?? $page;
@@ -35,11 +37,11 @@ function debut(string $titre, string $kicker = '', string $intro = '', string $a
     $complet = $u && !$u['compte']['doit_changer'];
     echo '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">',
         '<meta name="robots" content="noindex, nofollow"><title>', h($titre), ' · 41st Légion d’Élite</title>',
-        '<link rel="icon" type="image/png" href="assets/img/favicon.png"><link rel="stylesheet" href="assets/css/app.css?v=', VERSION, '">',
+        '<link rel="icon" type="image/png" href="assets/img/favicon.png?v=', VERSION, '"><link rel="stylesheet" href="assets/css/app.css?v=', VERSION, '">',
         '<script src="assets/js/app.js?v=', VERSION, '" defer></script></head><body>';
     echo '<a class="saut" href="#contenu">Aller au contenu</a>';
     if ($complet) {
-        echo '<header class="top"><div class="wrap barre"><a class="brand" href="', url('accueil'), '"><img src="assets/img/logo-41.png" alt="" width="44" height="44"><span>41st Légion d’Élite</span></a>',
+        echo '<header class="top"><div class="wrap barre"><a class="brand" href="', url('accueil'), '"><img src="', LOGO, '" alt="" width="48" height="48"><span>41st Légion d’Élite</span></a>',
             '<div class="moi"><a href="', $u['membre'] ? url('membre', ['id' => $u['membre']['id']]) : url('mot-de-passe'), '">', h(nom_utilisateur()), '</a>',
             '<span class="role-actuel">', $u['compte']['staff'] ? 'Staff' : h(ROLES[$u['role']]), '</span>',
             '<form method="post" action="', url('deconnexion'), '">', champ_jeton(), '<button class="lien">Se déconnecter</button></form></div></div>';
@@ -137,6 +139,30 @@ function lien_membre(array $m, bool $grade = false): string
     $id = $m['membre_id'] ?? $m['id'];
     return '<a class="membre" href="' . url('membre', ['id' => $id]) . '">' . ($grade && !empty($m['grade']) ? '<span class="grade">' . h($m['grade']) . '</span> ' : '')
         . (($m['matricule'] ?? '') !== '' && $m['matricule'] !== null ? '<span class="mat">' . h(matricule($m['matricule'])) . '</span> ' : '') . h($m['nom']) . '</a>';
+}
+
+/** Petit lien d'édition, discret, avec un crayon. */
+function crayon(string $url, string $quoi): string
+{
+    return '<a class="crayon" href="' . h($url) . '" title="' . h($quoi) . '" aria-label="' . h($quoi) . '"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 14l.8-3.6L10.6 2.6a1.4 1.4 0 0 1 2 0l.8.8a1.4 1.4 0 0 1 0 2L5.6 13.2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9.4 3.8l2.8 2.8" stroke="currentColor" stroke-width="1.4"/></svg></a>';
+}
+
+/** Membre en étiquette : grade, matricule, nom. */
+function etiquette_membre(array $m, string $suite = ''): string
+{
+    return '<a class="etiquette" href="' . url('membre', ['id' => $m['membre_id'] ?? $m['id']]) . '">' . (!empty($m['grade']) ? '<span class="grade">' . h($m['grade']) . '</span>' : '')
+        . '<span><span class="mat">' . h(matricule($m['matricule'] ?? '')) . '</span> ' . h($m['nom']) . '</span>' . $suite . '</a>';
+}
+
+/** Première étape d'une promotion ou d'une médaille : choisir le membre dans une liste filtrable. */
+function choisir_membre(string $page, array $possibles): void
+{
+    echo '<div class="filtres"><label class="champ"><span>Rechercher</span><input type="search" data-filtre="choix-membre" placeholder="Nom, matricule, grade ou poste" autofocus></label></div><div id="choix-membre" class="choix-membre">';
+    foreach ($possibles as $m) {
+        echo '<a class="ligne-membre" data-item href="', url($page, ['membre' => $m['id']]), '"><span class="grade">', h($m['grade'] ?? ''), '</span><span><strong><span class="mat">', h(matricule($m['matricule'])), '</span> ', h($m['nom']), '</strong><small>',
+            h(libelle_postes(postes_de((int) $m['id'])) ?: 'Hors organigramme'), '</small></span></a>';
+    }
+    echo '</div><p class="vide" id="choix-membre-vide" hidden>Aucun membre ne correspond.</p>';
 }
 
 function pastille(string $texte, string $classe = ''): string

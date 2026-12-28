@@ -14,12 +14,24 @@ foreach (CLASSES as $c => $nom) {
     if (!$liste) {
         continue;
     }
-    echo '<section class="groupe"><h2 class="group-title">', h($nom), '</h2><div class="roles">';
+    echo '<section class="groupe"><h2 class="group-title">', h($nom), '</h2><div class="medailles">';
     foreach ($liste as $m) {
         $l = $qui[(int) $m['id']] ?? [];
-        echo '<article class="role"><h3>', h($m['nom']), '</h3>', mettre_en_forme((string) $m['description']), '<p class="recip">';
-        echo $l ? implode(', ', array_map(static fn($x) => ($x['ancien'] ? '<span class="vacant">' . h(designation($x)) . '</span>' : lien_membre($x)) . ($m['classe'] === 'ruban' ? ' ×' . (int) $x['niveau'] : ''), $l)) : '<span class="vacant">Aucun récipiendaire</span>';
-        echo '</p>', est_admin() ? '<a class="mini" href="' . url('referentiel', ['t' => 'medailles', 'id' => $m['id']]) . '">Modifier</a>' : '', '</article>';
+        $presents = array_filter($l, static fn($x) => !$x['ancien']);
+        $partis = array_filter($l, static fn($x) => $x['ancien']);
+        echo '<article class="medaille"><div class="medaille-insigne">', insigne($m, 96), '</div><div class="medaille-titre"><h3>', h($m['nom']), '</h3>',
+            mettre_en_forme((string) $m['description']), '<p class="muted">', $presents ? pluriel(count($presents), 'membre décoré', 'membres décorés') : 'Personne pour le moment', '</p></div><div class="medaille-qui">';
+        if ($presents) {
+            echo '<div class="etiquettes">';
+            foreach ($presents as $x) {
+                echo etiquette_membre($x, $m['classe'] === 'ruban' ? '<span class="niveau" title="' . pluriel((int) $x['niveau'], 'ruban', 'rubans') . '">×' . (int) $x['niveau'] . '</span>' : '');
+            }
+            echo '</div>';
+        }
+        if ($partis) {
+            echo '<p class="partis">Anciens membres : ', h(implode(', ', array_map(static fn($x) => designation($x) . ($m['classe'] === 'ruban' ? ' ×' . (int) $x['niveau'] : ''), $partis))), '</p>';
+        }
+        echo '</div>', est_admin() ? crayon(url('referentiel', ['t' => 'medailles', 'id' => $m['id']]), 'Modifier ' . $m['nom']) : '', '</article>';
     }
     echo '</div></section>';
 }

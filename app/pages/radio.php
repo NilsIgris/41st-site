@@ -13,9 +13,9 @@ foreach ($rub as $nom => $codes) {
     if (!array_filter($codes, static fn($c) => mb_strlen($c['code']) > 1)) {
         echo '<section class="pleine"><h2>', h($nom), '</h2><div class="alpha">';
         foreach ($codes as $c) {
-            echo '<div class="al"><b>', h($c['code']), '</b><span>', h($c['signification']), '</span></div>';
+            echo '<div class="al"><b>', h($c['code']), '</b><span>', h($c['signification']), $c['prononciation'] !== '' ? '<small>' . h($c['prononciation']) . '</small>' : '', '</span></div>';
         }
-        echo '</div></section>';
+        echo '</div><p class="muted note">Orthographe officielle de l’OTAN et de l’aviation civile (OACI). « Alfa » avec un f et « Juliett » avec deux t sont voulus, pour que tout le monde les prononce pareil. En dessous, la prononciation : la syllabe en majuscules est accentuée.</p></section>';
         continue;
     }
     echo '<section><h2>', h($nom), '</h2><div class="scroll"><table><thead><tr><th>Code</th><th>Signification</th></tr></thead><tbody>';

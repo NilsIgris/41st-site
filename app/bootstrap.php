@@ -2,7 +2,7 @@
 // Démarrage commun à toutes les pages.
 if (!defined('SITE41')) { http_response_code(404); exit; }
 
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 define('RACINE', dirname(__DIR__));
 
 /* Les réglages et les fichiers déposés vivent de préférence à côté du site, hors du dépôt Git
@@ -59,7 +59,7 @@ function installe(): bool
     return is_file(chemin_config());
 }
 
-foreach (['outils', 'db', 'auth', 'donnees', 'droits', 'fichiers', 'prives', 'vue'] as $lib) {
+foreach (['outils', 'db', 'auth', 'donnees', 'droits', 'fichiers', 'prives', 'icones', 'migrations', 'vue'] as $lib) {
     require __DIR__ . '/lib/' . $lib . '.php';
 }
 

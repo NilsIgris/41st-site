@@ -26,6 +26,7 @@ if (est_post()) {
                     supprimer('membres', (int) $m['id']);
                 } elseif ($action === 'depart') {
                     q('UPDATE {postes} SET membre_id = NULL, tempo = 0 WHERE membre_id = ?', [$m['id']]);
+                    q('DELETE FROM {personnage_joueurs} WHERE membre_id = ?', [$m['id']]);
                     q("UPDATE {propositions} SET statut = 'refusee', decide_nom = ?, decide_le = ?, reponse = 'Le membre a quitté la légion.' WHERE membre_id = ? AND statut = 'attente'", [nom_utilisateur(), maintenant(), $m['id']]);
                     modifier('membres', (int) $m['id'], ['ancien' => 1, 'maj_le' => maintenant()]);
                     // Le compte est retiré ; un compte Staff reste, mais n'est plus relié à la fiche.

@@ -9,18 +9,23 @@ foreach (lignes(SQL_POSTES . ' ORDER BY p.ordre, p.id') as $p) {
 $occupes = $total = 0;
 foreach ($par_unite as $l) {
     $total += count($l);
-    $occupes += count(array_filter($l, static fn($p) => $p['membre_id']));
+    $occupes += count(array_filter($l, static fn($p) => $p['membre_id'] || $p['personnage_id']));
 }
 $boite = static function (array $un, string $classe = '') use ($par_unite, $admin): string {
     $postes = $par_unite[(int) $un['id']] ?? [];
     $h = '<div class="box ' . $classe . '"><div class="box-tete"><div><h3>' . h($un['nom']) . '</h3>' . ($un['sous_titre'] !== '' ? '<small>' . h($un['sous_titre']) . '</small>' : '') . '</div>'
-        . ($admin ? '<a class="mini" href="' . url('referentiel', ['t' => 'unites', 'id' => $un['id']]) . '">Modifier</a>' : '') . '</div><ul class="wl">';
+        . ($admin ? crayon(url('referentiel', ['t' => 'unites', 'id' => $un['id']]), 'Modifier ' . $un['nom']) : '') . '</div><ul class="wl">';
     foreach ($postes as $p) {
-        $h .= '<li><span class="wt">' . h($p['titre']) . '</span><span class="ww"><span class="g">' . h($p['grade'] ?? '') . '</span>'
-            . ($p['membre_id'] ? lien_membre($p) . ($p['tempo'] ? ' <span class="tempo" title="Poste tenu à titre temporaire">tempo</span>' : '') : '<span class="vacant">Poste vacant</span>')
-            . (peut_affecter($p) ? ' <a class="mini" href="' . url('poste', ['id' => $p['id']]) . '">' . ($admin ? 'Modifier' : 'Affecter') . '</a>' : '') . '</span></li>';
+        $x = $p['personnage_id'] ? personnages()[(int) $p['personnage_id']] : null;
+        $h .= '<li' . ($p['membre_id'] || $x ? '' : ' class="libre"') . '><span class="g">' . h($p['grade'] ?? '') . '</span><div class="titulaire"><span class="wt">' . h($p['titre']) . '</span>';
+        if ($x) {
+            $h .= '<span class="perso">' . h(designation_perso($x)) . '</span> ' . pastille('Perso RP', 'rp') . '<span class="joue">' . ($x['joueurs'] ? 'Joué par ' . implode(', ', array_map(static fn($j) => lien_membre($j), $x['joueurs'])) : 'Joueur non renseigné') . '</span>';
+        } else {
+            $h .= $p['membre_id'] ? lien_membre($p) . ($p['tempo'] ? ' <span class="tempo" title="Poste tenu à titre temporaire">tempo</span>' : '') : '<span class="vacant">Vacant</span>';
+        }
+        $h .= '</div>' . (peut_affecter($p) ? crayon(url('poste', ['id' => $p['id']]), ($admin ? 'Modifier le poste ' : 'Affecter au poste ') . $p['titre']) : '') . '</li>';
     }
-    return $h . (!$postes ? '<li class="vacant">Aucun poste</li>' : '') . '</ul>' . ($admin ? '<p><a class="mini" href="' . url('poste', ['unite' => $un['id']]) . '">Ajouter un poste</a></p>' : '') . '</div>';
+    return $h . (!$postes ? '<li class="vacant">Aucun poste</li>' : '') . '</ul>' . ($admin ? '<a class="mini ajout" href="' . url('poste', ['unite' => $un['id']]) . '">Ajouter un poste</a>' : '') . '</div>';
 };
 $racines = array_filter(unites(), static fn($x) => !$x['parent_id']);
 $enfants = static fn(int $id) => array_filter(unites(), static fn($x) => (int) $x['parent_id'] === $id);

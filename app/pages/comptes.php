@@ -152,7 +152,7 @@ $gestion = static function (array $c) use ($moi, $bouton): string {
     return '<details class="menu"><summary class="btn">Gérer</summary><div>' . $bouton('reinitialiser', $c, 'Nouveau mot de passe') . $bouton('staff', $c, $c['staff'] ? 'Retirer le rôle Staff' : 'Donner le rôle Staff') . $bouton('activer', $c, $c['actif'] ? 'Bloquer l’accès' : 'Débloquer l’accès') . $bouton('supprimer', $c, 'Supprimer le compte') . '</div></details>';
 };
 $etat = static fn(array $c) => (!$c['actif'] ? pastille('Bloqué', 'alerte') : ($c['doit_changer'] ? pastille('Provisoire', 'attention') : pastille('Actif', 'ok'))) . ($c['staff'] ? ' ' . pastille('Staff', 'neutre') : '');
-echo '<div class="scroll"><table><thead><tr><th>Membre</th><th>Identifiant</th><th>Niveau d’accès</th><th>Compte</th><th>Dernière connexion</th><th></th></tr></thead><tbody>';
+echo '<div class="scroll"><table class="cartes"><thead><tr><th>Membre</th><th>Identifiant</th><th>Niveau d’accès</th><th>Compte</th><th>Dernière connexion</th><th></th></tr></thead><tbody>';
 foreach ($membres as $m) {
     $c = $comptes[(int) $m['id']] ?? null;
     $role = role_de(['compte' => $c ?? ['staff' => 0], 'membre' => $m]);
@@ -161,7 +161,7 @@ foreach ($membres as $m) {
 }
 echo '</tbody></table></div><section class="espace"><h2>Comptes Staff hors registre</h2>';
 if ($libres) {
-    echo '<div class="scroll"><table><thead><tr><th>Nom</th><th>Identifiant</th><th>Compte</th><th>Dernière connexion</th><th></th></tr></thead><tbody>';
+    echo '<div class="scroll"><table class="cartes"><thead><tr><th>Nom</th><th>Identifiant</th><th>Compte</th><th>Dernière connexion</th><th></th></tr></thead><tbody>';
     foreach ($libres as $c) {
         echo '<tr><td>', h($c['nom'] ?: $c['identifiant']), '</td><td class="code">', h($c['identifiant']), '</td><td>', $etat($c), '</td><td class="nb">', $c['dernier_acces'] ? h(date_fr($c['dernier_acces'])) : '', '</td><td>', $gestion($c), '</td></tr>';
     }

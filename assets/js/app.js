@@ -44,15 +44,41 @@
     var net = function (s) { return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f.\-]/g, ""); };
     champ.addEventListener("input", function () {
       var q = net(champ.value.trim()), n = 0;
-      table.querySelectorAll("tbody tr").forEach(function (tr) {
+      table.querySelectorAll("tbody tr, [data-item]").forEach(function (tr) {
         var ok = net(tr.textContent).indexOf(q) >= 0;
         tr.hidden = !ok;
         if (ok) { n++; }
       });
-      table.parentNode.hidden = n === 0;
+      (table.tagName === "TABLE" ? table.parentNode : table).hidden = n === 0;
       if (vide) { vide.hidden = n > 0; }
     });
   });
+
+  // Tableaux en cartes sur téléphone : chaque case reprend le titre de sa colonne
+  document.querySelectorAll("table.cartes").forEach(function (t) {
+    var titres = Array.prototype.map.call(t.querySelectorAll("thead th"), function (th) { return th.textContent; });
+    t.querySelectorAll("tbody tr").forEach(function (tr) {
+      Array.prototype.forEach.call(tr.children, function (td, i) { td.dataset.titre = titres[i] || ""; });
+    });
+    t.classList.add("pretes");
+  });
+
+  // Remise de médaille : le bouton annonce ce qui va se passer
+  var envoi = document.querySelector("[data-envoi]");
+  if (envoi) {
+    var resume = document.querySelector("[data-selection]");
+    var motif = document.querySelector(".remise textarea[name=motif]");
+    var maj = function () {
+      var c = document.querySelector("input[name=medaille_id]:checked");
+      if (!c) { return; }
+      envoi.textContent = c.dataset.mode === "direct" ? envoi.dataset.direct : envoi.dataset.proposer;
+      motif.required = c.dataset.mode !== "direct";
+      resume.hidden = false;
+      resume.textContent = c.dataset.nom;
+    };
+    document.querySelectorAll("input[name=medaille_id]").forEach(function (r) { r.addEventListener("change", maj); });
+    maj();
+  }
 
   // Mise en forme dans l'éditeur de documents
   var corps = document.querySelector("textarea[name=corps]");

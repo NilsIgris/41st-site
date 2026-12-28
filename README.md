@@ -20,7 +20,7 @@ Active le HTTPS chez l'hébergeur, puis retire les `#` des deux dernières ligne
 
 ## Mises à jour
 
-Pousse sur GitHub, puis relance l'import chez l'hébergeur. L'effectif, les comptes et les documents sont en base : le dépôt ne les modifie pas.
+Pousse sur GitHub, puis relance l'import chez l'hébergeur. Si la base est plus ancienne que les fichiers, le site la met à jour tout seul à la première visite. Fais un export phpMyAdmin avant. L'effectif, les comptes et les documents sont en base : le dépôt ne les modifie pas.
 
 L'installateur range les réglages et les fichiers déposés dans `41st-donnees`, à côté du dossier web, quand l'hébergeur le permet. Sinon ils vont dans `app/config.php` et `stockage/`. Dans ce second cas, vérifie que l'import **met à jour** le dossier sans l'effacer, sinon ces fichiers seraient perdus.
 
@@ -41,6 +41,8 @@ Le **grade** donne le niveau, le **poste** donne la section ou la compagnie conc
 | Officier supérieur (V-CMD, CMD, CC) et Staff | Administrateurs : tout. |
 | Jedi (GNL, CMDJ) | Promeuvent dans toute la légion sans dépasser le grade du poste (art. 17). Proposent le reste. |
 | ARC, à partir de sous-officier | Observations sur les documents (art. 16). |
+
+Les **personnages RP** (Gree, Luminara Unduli) sont des rôles joués par des membres de l'effectif. Ils n'ont ni fiche, ni compte, ni droits. Ils se gèrent en bas de la page Effectif.
 
 Le niveau d'un grade se règle dans **Administration, Grades**. Le rôle Staff se donne dans **Administration, Comptes**.
 

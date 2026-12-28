@@ -17,7 +17,7 @@ $defs = [
     'marqueurs' => ['Marqueurs', '', ['nom', 'absence', 'bloque_promo'], 'ordre, id', [
         'nom' => ['Nom', 'texte', ['requis' => 1, 'max' => 60]], 'ordre' => $ordre, 'absence' => ['Passe le statut à « En absence »', 'case', []], 'bloque_promo' => ['Interdit les promotions', 'case', []]]],
     'medailles' => ['Médailles', '', ['nom', 'classe'], 'ordre, id', [
-        'nom' => ['Nom', 'texte', ['requis' => 1, 'max' => 100]], 'classe' => ['Classe (décide qui peut la décerner)', 'choix', ['requis' => 1, 'options' => CLASSES]], 'ordre' => $ordre, 'description' => ['Description', 'long', ['max' => 3000]]]],
+        'nom' => ['Nom', 'texte', ['requis' => 1, 'max' => 100]], 'classe' => ['Classe (décide qui peut la décerner)', 'choix', ['requis' => 1, 'options' => CLASSES]], 'icone' => ['Insigne', 'choix', ['options' => array_map(static fn($i) => $i[0], insignes()), 'vide' => 'Automatique (initiales)']], 'ordre' => $ordre, 'description' => ['Description', 'long', ['max' => 3000]]]],
     'unites' => ['Unités', 'L’unité de rattachement et la spécialité fixent le périmètre des responsables.', ['nom', 'type', 'parent_id', 'specialite_id'], 'ordre, id', [
         'nom' => ['Nom', 'texte', ['requis' => 1, 'max' => 100]], 'type' => ['Type', 'choix', ['requis' => 1, 'options' => TYPES_UNITE]],
         'parent_id' => ['Compagnie de rattachement (sections seulement)', 'choix', ['options' => $opt("SELECT id, nom FROM {unites} WHERE type = 'compagnie' ORDER BY ordre")]],
@@ -28,7 +28,7 @@ $defs = [
     'blacklist' => ['Blacklist', 'Le tableau de bord signale un membre présent dans cette liste.', ['nom', 'steam64', 'steam0', 'motif'], 'nom', [
         'nom' => ['Nom ou matricule', 'texte', ['requis' => 1, 'max' => 100]], 'steam64' => ['Steam ID 64', 'texte', ['max' => 60]], 'steam0' => ['Steam ID (STEAM_0)', 'texte', ['max' => 60]], 'motif' => ['Motif', 'texte', ['max' => 255]]]],
     'codes_radio' => ['Codes radio', 'Une rubrique dont tous les codes font une seule lettre s’affiche en alphabet.', ['rubrique', 'code', 'signification'], 'ordre, id', [
-        'rubrique' => ['Rubrique', 'texte', ['requis' => 1, 'max' => 80]], 'code' => ['Code', 'texte', ['requis' => 1, 'max' => 20]], 'signification' => ['Signification', 'texte', ['requis' => 1, 'max' => 255]], 'ordre' => $ordre]],
+        'rubrique' => ['Rubrique', 'texte', ['requis' => 1, 'max' => 80]], 'code' => ['Code', 'texte', ['requis' => 1, 'max' => 20]], 'signification' => ['Signification', 'texte', ['requis' => 1, 'max' => 255]], 'prononciation' => ['Prononciation (alphabet)', 'texte', ['max' => 60]], 'ordre' => $ordre]],
     'fiches_poste' => ['Fiches de poste', '', ['rubrique', 'titre'], 'ordre, id', [
         'rubrique' => ['Rubrique', 'texte', ['requis' => 1, 'max' => 80]], 'etiquette' => ['Étiquette', 'texte', ['max' => 40]], 'titre' => ['Titre', 'texte', ['requis' => 1, 'max' => 100]], 'ordre' => $ordre,
         'intro' => ['Présentation', 'long', ['max' => 2000]], 'points' => ['Points, un par ligne', 'long', ['max' => 5000]]]],
@@ -51,16 +51,16 @@ if ($t === 'postes' || $qui === '') {
         : lignes('SELECT * FROM {' . $t . '} ORDER BY ' . $tri);
     debut($titre, 'Administration', $aide, bouton(url('admin'), 'Retour') . (!$fixe && $t !== 'postes' ? bouton(url('referentiel', ['t' => $t, 'id' => 'nouveau']), 'Ajouter', 'primary') : '') . (isset($retours[$t]) ? bouton(url($retours[$t]), 'Voir la page') : ''));
     if ($t === 'postes') {
-        echo '<p class="info">Pour ajouter un poste, passe par la page Organisation.</p><div class="scroll"><table><thead><tr><th>Unité</th><th>Intitulé</th><th>Fonction</th><th>Grade prévu</th><th>Titulaire</th><th></th></tr></thead><tbody>';
+        echo '<p class="info">Pour ajouter un poste, passe par la page Organisation.</p><div class="scroll"><table class="cartes"><thead><tr><th>Unité</th><th>Intitulé</th><th>Fonction</th><th>Grade prévu</th><th>Titulaire</th><th></th></tr></thead><tbody>';
         foreach ($l as $x) {
-            echo '<tr><td>', h($x['unite']), '</td><td>', h($x['titre']), '</td><td class="petit">', h(FONCTIONS[$x['fonction']] ?? $x['fonction']), '</td><td class="grade">', h($x['grade']), '</td><td>', $x['membre_id'] ? lien_membre($x) . ($x['tempo'] ? ' <span class="tempo">tempo</span>' : '') : '<span class="vacant">Vacant</span>', '</td><td>', bouton(url('poste', ['id' => $x['id']]), 'Modifier'), '</td></tr>';
+            echo '<tr><td>', h($x['unite']), '</td><td>', h($x['titre']), '</td><td class="petit">', h(FONCTIONS[$x['fonction']] ?? $x['fonction']), '</td><td class="grade">', h($x['grade']), '</td><td>', $x['membre_id'] ? lien_membre($x) . ($x['tempo'] ? ' <span class="tempo">tempo</span>' : '') : ($x['personnage_id'] ? h(designation_perso(['titre' => $x['perso_titre'], 'matricule' => $x['perso_matricule'], 'nom' => $x['perso_nom']])) . ' ' . pastille('Perso RP', 'attention') : '<span class="vacant">Vacant</span>'), '</td><td>', bouton(url('poste', ['id' => $x['id']]), 'Modifier'), '</td></tr>';
         }
         echo '</tbody></table></div>';
         fin();
         return;
     }
     $listes = [];
-    echo $l ? '<div class="scroll"><table><thead><tr>' : '<p class="vide">La liste est vide.</p>';
+    echo $l ? '<div class="scroll"><table class="cartes"><thead><tr>' : '<p class="vide">La liste est vide.</p>';
     if ($l) {
         foreach ($colonnes as $c) {
             echo '<th>', h(preg_replace('/\s*[(:].*$/u', '', $champs[$c][0])), '</th>';
@@ -149,6 +149,12 @@ if (est_post()) {
                 throw new ErreurMetier('Des sections dépendent de cette compagnie. Rattache-les ailleurs avant de changer son type.');
             }
         }
+        if ($t === 'medailles') {
+            $d['icone'] = (string) $d['icone'];
+            if ($d['icone'] !== '' && ($autre = valeur('SELECT nom FROM {medailles} WHERE icone = ? AND id <> ?', [$d['icone'], $id]))) {
+                throw new ErreurMetier('Cet insigne est déjà celui de « ' . $autre . ' ». Chaque médaille a le sien.');
+            }
+        }
         if ($t === 'reserves' && $d['debut'] && $d['fin'] && $d['fin'] < $d['debut']) {
             throw new ErreurMetier('La date de fin est avant la date de début.');
         }
@@ -191,7 +197,7 @@ foreach ($champs as $k => $c) {
     } elseif ($type === 'long') {
         echo zone($k, $lib, $x[$k], $o['max'] >= 5000 ? 10 : 4, $o['max'], $requis, $o['aide'] ?? '');
     } elseif ($type === 'choix') {
-        echo choix($k, $lib, $options($c), $x[$k], $requis, $requis && $id ? null : ($requis ? 'Choisir' : 'Aucune'));
+        echo choix($k, $lib, $options($c), $x[$k], $requis, $requis && $id ? null : ($requis ? 'Choisir' : ($o['vide'] ?? 'Aucune')));
     } else {
         echo saisie($k, $lib, $x[$k], ['type' => ['nombre' => 'number', 'date' => 'date'][$type] ?? 'text', 'required' => $requis] + (isset($o['max']) ? ['maxlength' => $o['max']] : []));
     }

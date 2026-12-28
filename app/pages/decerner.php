@@ -5,8 +5,8 @@ exiger(peut_proposer());
 $id = param_id('membre');
 if (!$id) {
     $possibles = array_filter(membres_actuels(), static fn($m) => !est_moi($m) || est_admin());
-    debut('Décerner ou proposer', 'Médailles', 'Choisis le membre. La page suivante indique les médailles que tu peux donner toi-même et celles à proposer.');
-    echo '<form method="get" class="formulaire etroit"><input type="hidden" name="p" value="decerner">', choix('membre', 'Membre', options_membres($possibles), '', true, 'Choisir'), '<div class="large"><button class="btn primary">Continuer</button></div></form>';
+    debut('À qui donner une médaille ?', 'Médailles', 'Choisis le membre. Tu verras ensuite les médailles que tu peux décerner toi-même et celles à proposer.', bouton(url('medailles'), 'Retour'));
+    choisir_membre('decerner', $possibles);
     fin();
     return;
 }
@@ -19,7 +19,7 @@ foreach (medailles() as $mid => $med) {
     if ($niveau > ($med['classe'] === 'ruban' ? RUBAN_MAX : 1)) {
         continue;
     }
-    $nom = $med['nom'] . ($med['classe'] === 'ruban' ? ' (' . $niveau . ($niveau > 1 ? 'e' : 'er') . ' ruban)' : ($med['classe'] === 'jedi' ? ' (prestige)' : ' (' . $med['classe'] . ($med['classe'] === '1' ? 're' : 'e') . ' classe)'));
+    $nom = $med['classe'] === 'ruban' ? $niveau . ($niveau > 1 ? 'e' : 'er') . ' ruban' : ($med['classe'] === 'jedi' ? 'Prestige' : $med['classe'] . ($med['classe'] === '1' ? 're' : 'e') . ' classe');
     if (refus_medaille($m, $med, $deja) === null) {
         $direct[$mid] = $nom;
     } else {
@@ -54,15 +54,39 @@ if (est_post()) {
         $erreur = $e->getMessage();
     }
 }
-debut('Médaille pour ' . designation($m), 'Distinctions', 'Selon les articles 5 à 13 : 3e classe pour un chef de section, 2e et 3e pour les officiers de compagnie, 1re classe pour l’état-major. Les 3e et 4e rubans sont réservés au commandement.', bouton(url('membre', ['id' => $id]), 'Voir la fiche'));
+debut($direct ? 'Décerner une médaille' : 'Proposer une médaille', 'Médailles', '', bouton(url('decerner'), 'Changer de membre') . bouton(url('membre', ['id' => $id]), 'Voir la fiche'));
 if ($erreur !== '') {
     echo '<p class="message erreur" role="alert">', h($erreur), '</p>';
 }
 if (!$direct && !$propose) {
-    echo '<p class="vide">Ce membre a déjà toutes les médailles.</p>';
-} else {
-    echo '<form method="post" class="formulaire etroit">', champ_jeton(), choix('medaille_id', 'Médaille', array_filter(['Tu peux la décerner toi-même' => $direct, 'À proposer' => $propose]), champ('medaille_id'), true, 'Choisir'),
-        zone('motif', $direct ? 'Motif (obligatoire pour une proposition)' : 'Motif', champ('motif', 1500), 4, 1500, !$direct, 'Le motif apparaît dans l’annonce à copier pour Discord.'),
-        '<div class="large"><button class="btn primary">', $direct ? 'Valider' : 'Envoyer la proposition', '</button></div></form>';
+    echo '<p class="vide">', h(designation($m)), ' a déjà toutes les médailles.</p>';
+    fin();
+    return;
 }
+$choisie = champ('medaille_id');
+$groupe = static function (string $titre, string $aide, array $l, string $mode) use ($choisie): void {
+    if (!$l) {
+        return;
+    }
+    echo '<fieldset class="choix-medaille"><legend>', h($titre), '</legend><p class="muted">', h($aide), '</p><div class="grille-medailles">';
+    foreach ($l as $mid => $detail) {
+        $med = medailles()[$mid];
+        echo '<label class="option"><input type="radio" name="medaille_id" value="', (int) $mid, '" data-mode="', $mode, '" data-nom="', h($med['nom']), '"', (string) $mid === $choisie ? ' checked' : '', ' required>', insigne($med, 68), '<span><strong>', h($med['nom']), '</strong><small>', h($detail), '</small></span></label>';
+    }
+    echo '</div></fieldset>';
+};
+echo '<form method="post" class="remise">', champ_jeton(), '<div class="remise-choix">';
+$groupe('Tu peux la décerner toi-même', 'La médaille est remise dès la validation.', $direct, 'direct');
+$groupe('À proposer', 'Ton poste ne permet pas de la décerner (art. 5 à 13). Ta proposition sera tranchée par un responsable.', $propose, 'proposer');
+echo '</div><aside class="remise-resume"><div class="kicker">Pour</div><h2>', h(designation($m, true)), '</h2><p class="muted">', h(libelle_postes(postes_de($id)) ?: 'Hors organigramme'), '</p>';
+if ($deja) {
+    echo '<div class="deja"><span class="wt">Déjà reçues (', count($deja), ')</span><div class="petits-insignes">';
+    foreach ($deja as $d) {
+        echo '<span title="', h($d['nom'] . ($d['classe'] === 'ruban' ? ' ×' . $d['niveau'] : '')), '">', insigne($d, 34, true), '</span>';
+    }
+    echo '</div></div>';
+}
+echo '<p class="selection" data-selection hidden></p>',
+    zone('motif', $direct && $propose ? 'Motif (obligatoire pour une proposition)' : ($direct ? 'Motif (facultatif)' : 'Motif'), champ('motif', 1500), 5, 1500, !$direct, 'Le motif apparaît dans l’annonce à copier pour Discord.'),
+    '<button class="btn primary" data-envoi data-direct="Décerner la médaille" data-proposer="Envoyer la proposition">', $direct && $propose ? 'Valider' : ($direct ? 'Décerner la médaille' : 'Envoyer la proposition'), '</button></aside></form>';
 fin();

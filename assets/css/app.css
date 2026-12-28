@@ -328,3 +328,173 @@ main:has(.registre) { max-width: 1440px; }
 .inscription { width: 100%; display: grid; gap: .8rem; padding-top: .9rem; border-top: 1px solid var(--line); }
 .relier { display: flex; flex-wrap: wrap; gap: .7rem; align-items: flex-end; }
 .relier .champ { flex: 0 1 340px; }
+
+/* ===== 1.3 : cadrage général ===== */
+.wrap { max-width: 1320px; padding-inline: 28px; }
+.narrow { max-width: 760px; }
+main:has(.registre) { max-width: 1320px; }
+.top nav .wrap { padding-inline: 16px; }
+.tete { align-items: center; padding-bottom: 1.3rem; border-bottom: 1px solid var(--line); margin-bottom: 1.8rem; }
+.tete .lede { margin-top: .35rem; }
+.groupe { margin-top: 2.6rem; }
+.tete + .groupe, .message + .groupe { margin-top: 0; }
+.panneau { margin-bottom: 0; padding: 1.3rem 1.5rem; min-width: 0; }
+.panneau > h2 { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: 1.45rem; margin-bottom: .7rem; }
+.panneaux .panneau { margin-bottom: 1.1rem; }
+.tiles.trois { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.deux-col.egales { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; align-items: stretch; margin-top: 1.1rem; }
+.deux-col.admin { margin-top: 0; }
+.deux-col.fiche { gap: 1.1rem; }
+.deux-col.fiche > section:first-child { grid-row: span 2; }
+.deux-col section > h2:not(:first-child) { margin-top: 1.6rem; }
+.panneau.texte { max-width: none; }
+.panneau.texte ul { margin: 0; }
+.roles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.role h3 { display: flex; justify-content: space-between; gap: .8rem; align-items: center; }
+.formulaire { max-width: 1000px; gap: 1.2rem 1.6rem; }
+td, th { padding: .65rem .9rem; }
+td { vertical-align: middle; }
+td:last-child .btn, td:last-child form { white-space: nowrap; }
+.btn { text-align: center; }
+.filtres .btn { height: 2.7rem; }
+.liens li { padding: 0; }
+.liens a { display: grid; gap: .05rem; padding: .7rem 0; width: 100%; color: var(--fg); text-decoration: none; }
+.liens a:hover strong { text-decoration: underline; }
+.liens strong { color: var(--accent); font: 600 1.15rem/1.25 var(--font-display); }
+.crayon { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 1.9rem; height: 1.9rem; color: var(--muted); border: 1px solid transparent; }
+.crayon:hover { color: var(--accent); border-color: var(--line); }
+.hero .crayon, .hq .crayon { color: var(--hero-muted); }
+.hero .crayon:hover, .hq .crayon:hover { color: var(--hero-fg); border-color: var(--hero-line); }
+.hero img { width: clamp(120px, 22vw, 290px); }
+.brand img { width: 48px; height: 48px; }
+.radio { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.2rem 1.6rem; }
+.radio section:nth-child(3) { grid-column: 1; }
+.alpha { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: .6rem; }
+.al { align-items: center; padding: .6rem .9rem; }
+.al small { display: block; line-height: 1.2; }
+.al b { min-width: 1.4ch; }
+.note { margin-top: .9rem; max-width: 90ch; }
+
+/* Organisation */
+.org .cols { gap: 1.8rem 1.3rem; }
+.box { padding: 1.1rem 1.2rem; }
+.box-tete { align-items: center; padding-bottom: .7rem; border-bottom: 1px solid var(--line); }
+.box-tete small { display: block; }
+.wl { gap: 0; margin: 0; }
+.wl li { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr) auto; align-items: center; gap: 0 .5rem; padding: .5rem 0; border-bottom: 1px solid var(--line); min-height: 3.5rem; }
+.wl li:last-child { border-bottom: 0; }
+.wl li.vacant { display: block; min-height: 0; }
+.g { min-width: 0; }
+.titulaire .wt { display: block; line-height: 1.25; }
+.titulaire .tempo { margin-left: .3rem; }
+.ajout { display: inline-block; margin-top: .6rem; }
+.box.hq .box-tete, .box.hq .wl li { border-color: var(--hero-line); }
+.box.hq .wl { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); column-gap: 2.5rem; }
+.box.hq .wl li { border-bottom: 0; align-items: start; padding-top: .8rem; }
+.perso { font-weight: 600; }
+.joue { display: block; font-size: .88rem; color: var(--muted); }
+.box.hq .joue { color: var(--hero-muted); }
+.pill.rp { border-color: var(--brass); color: var(--brass); font-size: .74rem; }
+.box.hq .pill.rp { border-color: var(--hero-muted); color: var(--hero-fg); }
+
+/* Étiquettes de membres */
+.etiquettes, .joueurs { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.etiquette { display: inline-flex; align-items: center; gap: .55rem; padding: .32rem .7rem; background: var(--bg); border: 1px solid var(--line); color: var(--fg); text-decoration: none; font-weight: 500; line-height: 1.35; }
+.etiquette:hover { border-color: var(--accent); }
+.etiquette .niveau { font: 600 .95rem/1 var(--font-display); color: var(--accent); }
+.auto { display: inline-block; font-size: .78rem; line-height: 1.5; padding: 0 .4rem; margin: .08rem 0; border: 1px solid var(--line); color: var(--muted); }
+.registre td:nth-child(2) { white-space: normal; min-width: 8.5rem; }
+.registre td:nth-child(1), .registre th { white-space: nowrap; }
+@media (min-width: 721px) { .registre td:nth-child(7) { min-width: 9.6rem; } .registre td { padding-inline: .7rem; } }
+
+/* Médailles */
+.insigne { display: block; flex: none; }
+.medailles { display: grid; gap: .9rem; }
+.medaille { display: grid; position: relative; grid-template-columns: 92px minmax(220px, 330px) minmax(0, 1fr); gap: .5rem 1.8rem; align-items: center; background: var(--surface); border: 1px solid var(--line); padding: 1.2rem 1.5rem; }
+.medaille-insigne { justify-self: center; }
+.medaille-titre h3 { font-size: 1.4rem; text-wrap: wrap; }
+.medaille > .crayon { position: absolute; top: .5rem; right: .5rem; }
+.medaille-qui { padding-right: 1.4rem; }
+.medaille-qui { display: grid; gap: .7rem; border-left: 1px solid var(--line); padding-left: 1.8rem; align-self: stretch; align-content: center; }
+.partis { color: var(--muted); font-size: .92rem; font-style: italic; }
+.decos li { flex-wrap: nowrap; align-items: center; justify-content: flex-start; }
+.decos li > div:first-of-type { flex: 1 1 auto; }
+.decos .confirmer[open] { flex-basis: auto; }
+
+/* Remise d'une médaille */
+.remise { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 1.6rem; align-items: start; }
+.choix-medaille { border: 0; padding: 0; }
+.choix-medaille + .choix-medaille { margin-top: 2rem; }
+.choix-medaille legend { padding: 0; font: 700 1.5rem/1.2 var(--font-display); }
+.grille-medailles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 255px), 1fr)); gap: .8rem; margin-top: .8rem; }
+.option { position: relative; display: flex; align-items: center; gap: 1rem; padding: .9rem 1rem; min-height: 6.4rem; background: var(--surface); border: 1px solid var(--line); cursor: pointer; }
+.option:hover { border-color: var(--accent); }
+.option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.option strong { display: block; line-height: 1.25; font-weight: 600; }
+.option:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+.option:has(input:focus-visible) { outline: 3px solid var(--brass); outline-offset: 2px; }
+.remise-resume { position: sticky; top: 1rem; display: grid; gap: .8rem; padding: 1.3rem 1.4rem; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--accent); }
+.remise-resume h2 { margin-top: -.6rem; }
+.remise-resume h2 + p { margin-top: -.6rem; }
+.petits-insignes { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .4rem; }
+.selection { font: 700 1.25rem/1.25 var(--font-display); color: var(--accent); padding-top: .8rem; border-top: 1px solid var(--line); }
+.choix-membre { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: .6rem; }
+.ligne-membre { display: grid; grid-template-columns: 4.4rem minmax(0, 1fr); align-items: center; gap: .8rem; padding: .7rem 1rem; background: var(--surface); border: 1px solid var(--line); color: var(--fg); text-decoration: none; }
+.ligne-membre:hover { border-color: var(--accent); }
+.ligne-membre small { display: block; }
+
+/* Propositions */
+.plist { display: grid; gap: .9rem; }
+.proposition { display: grid; grid-template-columns: 130px minmax(0, 1fr); background: var(--surface); border: 1px solid var(--line); }
+.proposition-visuel { display: grid; place-items: center; padding: 1rem; background: var(--surface-2); }
+.proposition-corps { padding: 1.2rem 1.5rem; display: grid; gap: .5rem; }
+.proposition-corps h3 { font-size: 1.45rem; }
+.proposition-corps .boutons { margin-top: .4rem; align-items: flex-start; }
+.proposition-corps .boutons > form { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+blockquote { margin: .2rem 0; padding: .5rem 1rem; border-left: 3px solid var(--line); }
+.galons { display: grid; justify-items: center; font-family: var(--font-mono); color: var(--muted); }
+.galons b { font: 700 1.7rem/1.2 var(--font-display); color: var(--accent); padding-top: .3rem; margin-top: .3rem; border-top: 2px solid var(--accent); }
+.annonce-tete { display: flex; align-items: center; gap: 1.2rem; }
+
+/* Personnages RP */
+.avec-action { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .8rem 1.5rem; }
+.persos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: .9rem; }
+.carte-perso { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--brass); padding: 1.1rem 1.3rem; display: grid; gap: .8rem; align-content: start; }
+.carte-tete { display: flex; justify-content: space-between; gap: 1rem; }
+.cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: .5rem 1.2rem; padding: .3rem 0; }
+
+@media (max-width: 1040px) {
+  .medaille { grid-template-columns: 80px minmax(0, 1fr); }
+  .medaille-qui { grid-column: 1 / -1; border-left: 0; padding: .9rem 0 0; border-top: 1px solid var(--line); }
+  .remise { grid-template-columns: 1fr; }
+  .remise-resume { position: static; }
+}
+@media (max-width: 720px) {
+  .wrap { padding-inline: 16px; }
+  .top nav .wrap { padding-inline: 4px; }
+  .tiles.trois, .deux-col.egales, .radio { grid-template-columns: minmax(0, 1fr); }
+  .radio section:nth-child(3) { grid-column: auto; }
+  .alpha { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tete { align-items: start; }
+  .panneau { padding: 1.1rem 1.15rem; }
+  .medaille { padding: 1.1rem; gap: .5rem 1rem; }
+  .proposition { grid-template-columns: 84px minmax(0, 1fr); }
+  .proposition-visuel { padding: .7rem; }
+  .proposition-visuel .insigne { width: 60px; height: 72px; }
+  .galons b { font-size: 1.3rem; }
+  .proposition-corps { padding: 1rem; }
+  .cartes.pretes thead { display: none; }
+  .cartes.pretes, .cartes.pretes tbody { display: block; }
+  .cartes.pretes tr { display: block; padding: .7rem 1rem; border-bottom: 1px solid var(--line); }
+  .cartes.pretes tbody tr:last-child { border-bottom: 0; }
+  .cartes.pretes td { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; border: 0; padding: .2rem 0; text-align: right; white-space: normal; }
+  .cartes.pretes td::before { content: attr(data-titre); color: var(--muted); font-size: .88rem; text-align: left; flex: none; }
+  .cartes.pretes td[data-titre=""]::before { content: none; }
+  .cartes.pretes td[data-titre=""] { justify-content: flex-start; }
+  .cartes.pretes td:empty { display: none; }
+}
+h2 + .scroll, h2 + .plist { margin-top: .9rem; }
+dt { flex: none; }
+.deux-col.fiche { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+@media (min-width: 900px) { .deux-col.fiche { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; } }
+.cartes td::before { font-family: var(--font-body); font-weight: 400; }

@@ -11,7 +11,7 @@ if (!$l) {
     return;
 }
 echo '<div class="filtres"><label class="champ"><span>Rechercher</span><input type="search" data-filtre="noirs" placeholder="Nom, matricule ou Steam ID"></label></div>',
-    '<div class="scroll"><table id="noirs"><thead><tr><th>Nom ou matricule</th><th>Steam ID</th><th>Motif</th>', est_admin() ? '<th></th>' : '', '</tr></thead><tbody>';
+    '<div class="scroll"><table id="noirs" class="cartes"><thead><tr><th>Nom ou matricule</th><th>Steam ID</th><th>Motif</th>', est_admin() ? '<th></th>' : '', '</tr></thead><tbody>';
 foreach ($l as $x) {
     echo '<tr><td><strong>', h($x['nom']), '</strong></td><td class="code">', h($x['steam64']), $x['steam64'] !== '' && $x['steam0'] !== '' ? '<br>' : '', h($x['steam0']), '</td><td>', h($x['motif']), '</td>',
         est_admin() ? '<td>' . bouton(url('referentiel', ['t' => 'blacklist', 'id' => $x['id']]), 'Modifier') . '</td>' : '', '</tr>';

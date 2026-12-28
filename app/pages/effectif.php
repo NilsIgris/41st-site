@@ -32,15 +32,25 @@ if (!$l) {
 } else {
     echo '<div class="scroll"><table id="registre" class="registre"><thead><tr><th>Grade</th><th>Membre</th><th>Spécialité</th><th>Poste</th><th>Dernière promo</th><th>Statut</th><th>Autorisations</th><th>Steam ID</th>', $off ? '<th>Suivi</th>' : '', '</tr></thead><tbody>';
     foreach ($l as $m) {
-        $auto = array_filter(AUTORISATIONS, static fn($k) => $m[$k], ARRAY_FILTER_USE_KEY);
+        $auto = array_filter(['kama' => 'Kama', 'recruteur' => 'Recruteur', 'formateur_cct' => 'CCT', 'formation_cmd' => 'CMD'], static fn($k) => $m[$k], ARRAY_FILTER_USE_KEY);
         $j = jours_depuis($m['date_promo']);
         echo '<tr><td class="grade">', h($m['grade']), '</td><td>', lien_membre($m), '</td><td>', h($m['specialite']), '</td><td>', h(libelle_postes(postes_de((int) $m['id']))) ?: '<span class="vacant">Hors organigramme</span>', '</td>',
-            '<td class="nb">', h(date_fr($m['date_promo'])), $off && $j !== null ? '<small>' . $j . ' j</small>' : '', '</td><td>', pastille_statut(statut($m)), '</td><td class="petit">', h(implode(', ', $auto)), '</td><td class="code steam">', implode('<br>', array_map('h', array_filter(preg_split('/\s+-\s+|\s*[,;]\s*/', (string) $m['steam_id'])))), '</td>';
+            '<td class="nb">', h(date_fr($m['date_promo'])), $off && $j !== null ? '<small>' . $j . ' j</small>' : '', '</td><td>', pastille_statut(statut($m)), '</td><td class="petit">', implode(' ', array_map(static fn($k, $t) => '<span class="auto" title="' . h(AUTORISATIONS[$k]) . '">' . h($t) . '</span>', array_keys($auto), $auto)), '</td><td class="code steam">', implode('<br>', array_map('h', array_filter(preg_split('/\s+-\s+|\s*[,;]\s*/', (string) $m['steam_id'])))), '</td>';
         if ($off) {
             echo '<td class="petit">', $m['blames'] ? pastille(pluriel((int) $m['blames'], 'blâme', 'blâmes'), 'alerte') . ' ' : '', $m['marqueur'] && $m['marqueur'] !== 'RAS' ? h($m['marqueur']) : '', '</td>';
         }
         echo '</tr>';
     }
     echo '</tbody></table></div><p class="vide" id="registre-vide" hidden>Aucun membre ne correspond.</p>';
+}
+if (personnages() || est_admin()) {
+    echo '<section class="groupe" id="personnages"><div class="group-title avec-action"><div><h2>Personnages RP</h2><p class="muted">Des rôles du RP, joués par des membres de l’effectif. Ils ne comptent pas dans le registre et n’ouvrent aucun droit sur le site.</p></div>',
+        est_admin() ? bouton(url('personnage'), 'Ajouter un personnage') : '', '</div><div class="persos">';
+    foreach (personnages() as $x) {
+        echo '<article class="carte-perso"><div class="carte-tete"><div><h3>', h(designation_perso($x)), '</h3><p class="muted">', $x['grade'] ? '<span class="grade">' . h($x['grade']) . '</span> ' : '', h(libelle_postes($x['postes']) ?: 'Sans poste'), '</p></div>',
+            est_admin() ? crayon(url('personnage', ['id' => $x['id']]), 'Modifier ' . $x['nom']) : '', '</div><div class="joueurs"><span class="wt">Joué par</span>',
+            $x['joueurs'] ? implode('', array_map(static fn($j) => etiquette_membre($j), $x['joueurs'])) : '<span class="vacant">Non renseigné</span>', '</div></article>';
+    }
+    echo '</div></section>';
 }
 fin();

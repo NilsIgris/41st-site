@@ -89,13 +89,40 @@ function statut(array $m): string
 
 const SQL_POSTES = 'SELECT p.*, g.code AS grade, g.ordre AS grade_ordre, u.nom AS unite, u.type AS unite_type,
         u.parent_id, u.specialite_id AS unite_specialite, pu.nom AS compagnie,
-        m.matricule, m.nom, m.ancien, mg.code AS membre_grade
+        m.matricule, m.nom, m.ancien, mg.code AS membre_grade,
+        x.titre AS perso_titre, x.matricule AS perso_matricule, x.nom AS perso_nom
     FROM {postes} p
     JOIN {unites} u ON u.id = p.unite_id
     LEFT JOIN {unites} pu ON pu.id = u.parent_id
     LEFT JOIN {grades} g ON g.id = p.grade_id
     LEFT JOIN {membres} m ON m.id = p.membre_id
+    LEFT JOIN {personnages} x ON x.id = p.personnage_id
     LEFT JOIN {grades} mg ON mg.id = m.grade_id';
+
+/** Personnages RP, avec les membres qui les jouent et les postes tenus. */
+function personnages(): array
+{
+    static $l = null;
+    if ($l === null) {
+        $l = [];
+        foreach (lignes('SELECT x.*, g.code AS grade FROM {personnages} x LEFT JOIN {grades} g ON g.id = x.grade_id ORDER BY x.ordre, x.nom') as $x) {
+            $l[(int) $x['id']] = $x + ['joueurs' => [], 'postes' => []];
+        }
+        foreach (lignes('SELECT j.personnage_id, m.id, m.matricule, m.nom, g.code AS grade FROM {personnage_joueurs} j JOIN {membres} m ON m.id = j.membre_id AND m.ancien = 0 LEFT JOIN {grades} g ON g.id = m.grade_id ORDER BY g.ordre, m.nom') as $j) {
+            $l[(int) $j['personnage_id']]['joueurs'][] = $j;
+        }
+        foreach (lignes(SQL_POSTES . ' WHERE p.personnage_id IS NOT NULL ORDER BY u.ordre, p.ordre') as $p) {
+            $l[(int) $p['personnage_id']]['postes'][] = $p;
+        }
+    }
+    return $l;
+}
+
+/** « 10-04 Gree », « Générale Luminara Unduli ». */
+function designation_perso(array $x): string
+{
+    return trim(trim(($x['titre'] ?? '') . ' ' . matricule($x['matricule'] ?? '')) . ' ' . $x['nom']);
+}
 
 function postes_de(int $membre_id): array
 {
@@ -169,7 +196,7 @@ function medailles(): array
 function decorations_de(int $membre_id): array
 {
     $r = [];
-    foreach (lignes('SELECT d.*, m.nom, m.classe FROM {decorations} d JOIN {medailles} m ON m.id = d.medaille_id WHERE d.membre_id = ? ORDER BY m.ordre, m.id', [$membre_id]) as $d) {
+    foreach (lignes('SELECT d.*, m.nom, m.classe, m.icone FROM {decorations} d JOIN {medailles} m ON m.id = d.medaille_id WHERE d.membre_id = ? ORDER BY m.ordre, m.id', [$membre_id]) as $d) {
         $r[(int) $d['medaille_id']] = $d;
     }
     return $r;

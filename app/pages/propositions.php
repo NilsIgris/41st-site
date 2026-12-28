@@ -52,7 +52,7 @@ if (est_post()) {
     }
     rediriger(url('propositions'));
 }
-$sql = 'SELECT p.*, m.matricule, m.nom, m.ancien, mg.code AS actuel, g.code AS grade_vise, d.nom AS medaille FROM {propositions} p JOIN {membres} m ON m.id = p.membre_id
+$sql = 'SELECT p.*, m.matricule, m.nom, m.ancien, mg.code AS actuel, g.code AS grade_vise, d.nom AS medaille, d.classe, d.icone FROM {propositions} p JOIN {membres} m ON m.id = p.membre_id
     LEFT JOIN {grades} mg ON mg.id = m.grade_id LEFT JOIN {grades} g ON g.id = p.grade_id LEFT JOIN {medailles} d ON d.id = p.medaille_id';
 $attente = lignes($sql . " WHERE p.statut = 'attente' ORDER BY p.id DESC");
 $closes = lignes($sql . " WHERE p.statut <> 'attente' ORDER BY p.decide_le DESC, p.id DESC LIMIT 60");
@@ -62,8 +62,9 @@ echo '<h2>En attente</h2>', $attente ? '<div class="plist">' : '<p class="vide">
 foreach ($attente as $p) {
     $r = $refus($p);
     $moi = (int) $p['auteur_id'] === (int) $u['compte']['id'];
-    echo '<article class="pcard"><div class="top2"><h3>', lien_membre($p), ' : ', h($p['type'] === 'promotion' ? $p['actuel'] . ' → ' . $p['grade_vise'] : $p['medaille']), '</h3>', pastille($p['type'] === 'promotion' ? 'Promotion' : 'Médaille'), '</div><p>', nl2br(h($p['motif'])), '</p>',
-        '<p class="muted">Proposé par ', h($p['auteur_nom']), ' le ', h(date_fr($p['cree_le'])), '.</p><div class="boutons">';
+    echo '<article class="proposition"><div class="proposition-visuel">', $p['type'] === 'promotion' ? '<div class="galons"><span>' . h($p['actuel']) . '</span><b>' . h($p['grade_vise']) . '</b></div>' : insigne(['nom' => $p['medaille'], 'classe' => $p['classe'], 'icone' => $p['icone']], 92),
+        '</div><div class="proposition-corps"><div class="kicker">', $p['type'] === 'promotion' ? 'Promotion' : 'Médaille', '</div><h3>', h($p['type'] === 'promotion' ? 'Passage de ' . $p['actuel'] . ' à ' . $p['grade_vise'] : $p['medaille']), '</h3><p>Pour ', lien_membre(['grade' => $p['actuel']] + $p, true), '</p>',
+        '<blockquote>', nl2br(h($p['motif'])), '</blockquote><p class="muted">Proposé par ', h($p['auteur_nom']), ' le ', h(date_fr($p['cree_le'])), '.</p><div class="boutons">';
     if ($r === null) {
         echo '<form method="post">', champ_jeton(), '<input type="hidden" name="proposition" value="', (int) $p['id'], '"><input type="hidden" name="action" value="valider">',
             $p['type'] === 'promotion' && accord_compagnie_requis() ? case_a_cocher('accord', 'J’ai l’accord du responsable de sa compagnie (art. 7)', false, true) : '', '<button class="btn primary">Valider et appliquer</button></form>';
@@ -76,9 +77,9 @@ foreach ($attente as $p) {
     if ($moi) {
         echo '<form method="post">', champ_jeton(), '<input type="hidden" name="proposition" value="', (int) $p['id'], '"><input type="hidden" name="action" value="retirer"><button class="btn">Retirer ma proposition</button></form>';
     }
-    echo '</div></article>';
+    echo '</div></div></article>';
 }
-echo $attente ? '</div>' : '', '<h2 class="espace">Décisions récentes</h2>', $closes ? '<div class="scroll"><table><thead><tr><th>Date</th><th>Membre</th><th>Proposition</th><th>Auteur</th><th>Décision</th></tr></thead><tbody>' : '<p class="vide">Aucune décision pour le moment.</p>';
+echo $attente ? '</div>' : '', '<h2 class="espace">Décisions récentes</h2>', $closes ? '<div class="scroll"><table class="cartes"><thead><tr><th>Date</th><th>Membre</th><th>Proposition</th><th>Auteur</th><th>Décision</th></tr></thead><tbody>' : '<p class="vide">Aucune décision pour le moment.</p>';
 foreach ($closes as $p) {
     echo '<tr><td class="nb">', h(date_fr($p['decide_le'])), '</td><td>', $p['ancien'] ? h(designation($p)) : lien_membre($p), '</td><td>', h($p['type'] === 'promotion' ? 'Grade ' . $p['grade_vise'] : $p['medaille']), '</td><td>', h($p['auteur_nom']), '</td><td>',
         $p['statut'] === 'validee' ? pastille('Validée', 'ok') : pastille('Refusée', 'alerte'), ' ', h($p['decide_nom']), trim((string) $p['reponse']) !== '' ? '<small>' . nl2br(h($p['reponse'])) . '</small>' : '', '</td></tr>';

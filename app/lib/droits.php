@@ -335,7 +335,7 @@ function peut_affecter(array $poste): bool
         return true;
     }
     return (utilisateur()['role'] ?? '') === 'officier'
-        && $poste['unite_type'] === 'section' && $poste['fonction'] !== 'chef'
+        && $poste['unite_type'] === 'section' && $poste['fonction'] !== 'chef' && empty($poste['personnage_id'])
         && in_array((int) $poste['unite_id'], mes_unites(['co', 'oe_cie']), true);
 }
 

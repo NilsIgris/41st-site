@@ -8,7 +8,7 @@ $l = lignes('SELECT p.*, m.matricule, m.nom, m.ancien FROM {promotions} p JOIN {
 $attente = est_grade() ? (int) valeur("SELECT COUNT(*) FROM {propositions} WHERE statut = 'attente'") : 0;
 debut('Promotions', 'Historique', 'Les changements de grade, du plus récent au plus ancien.',
     est_grade() ? bouton(url('promouvoir'), 'Promouvoir ou proposer', 'primary') . bouton(url('propositions'), 'Propositions' . ($attente ? ' (' . $attente . ')' : '')) : '');
-echo $l ? '<div class="scroll"><table><thead><tr><th>Date</th><th>Membre</th><th>Grade</th><th>Décision</th><th>Motif</th>' . (est_grade() ? '<th></th>' : '') . '</tr></thead><tbody>' : '<p class="vide">Aucune promotion enregistrée.</p>';
+echo $l ? '<div class="scroll"><table class="cartes"><thead><tr><th>Date</th><th>Membre</th><th>Grade</th><th>Décision</th><th>Motif</th>' . (est_grade() ? '<th></th>' : '') . '</tr></thead><tbody>' : '<p class="vide">Aucune promotion enregistrée.</p>';
 foreach ($l as $p) {
     echo '<tr><td class="nb">', h(date_fr($p['le'])), '</td><td>', $p['ancien'] ? h(designation($p)) : lien_membre($p), '</td><td class="grade">', $p['ancien_grade'] !== '' ? h($p['ancien_grade']) . ' → ' : '', h($p['nouveau_grade']), '</td><td>',
         $p['type'] === 'reprise' ? '<span class="muted">Avant l’ouverture du site</span>' : h($p['par_nom']), '</td><td class="petit">', nl2br(h($p['motif'])), '</td>',

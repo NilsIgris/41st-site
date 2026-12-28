@@ -12,7 +12,7 @@ if (!$p) {
     if (!$un) {
         throw new Introuvable('Cette unité n’existe plus.');
     }
-    $p = ['id' => 0, 'unite_id' => $un['id'], 'unite' => $un['nom'], 'unite_type' => $un['type'], 'grade_id' => '', 'fonction' => 'soldat', 'titre' => 'Soldat', 'membre_id' => null, 'tempo' => 0,
+    $p = ['id' => 0, 'unite_id' => $un['id'], 'unite' => $un['nom'], 'unite_type' => $un['type'], 'grade_id' => '', 'fonction' => 'soldat', 'titre' => 'Soldat', 'membre_id' => null, 'personnage_id' => null, 'tempo' => 0,
         'ordre' => 10 + (int) valeur('SELECT MAX(ordre) FROM {postes} WHERE unite_id = ?', [$un['id']])];
 }
 exiger(peut_affecter($p));
@@ -38,6 +38,13 @@ if (est_post()) {
         $d = ['membre_id' => $mid, 'tempo' => $mid ? champ_case('tempo') : 0];
         if ($admin) {
             $d += ['unite_id' => champ_id('unite_id'), 'grade_id' => champ_id('grade_id'), 'fonction' => champ('fonction'), 'titre' => champ('titre', 100), 'ordre' => (int) champ('ordre', 6)];
+            $d['personnage_id'] = champ_id('personnage_id');
+            if ($d['personnage_id'] !== null && !isset(personnages()[$d['personnage_id']])) {
+                throw new ErreurMetier('Ce personnage RP n’existe plus.');
+            }
+            if ($d['personnage_id'] !== null && $mid !== null) {
+                throw new ErreurMetier('Choisis un membre ou un personnage RP, pas les deux.');
+            }
             if (!isset(unites()[$d['unite_id']]) || !isset(FONCTIONS[$d['fonction']]) || $d['titre'] === '' || ($d['grade_id'] !== null && !isset(grades()[$d['grade_id']]))) {
                 throw new ErreurMetier('Choisis l’unité, la fonction et l’intitulé du poste.');
             }
@@ -49,7 +56,8 @@ if (est_post()) {
                 inserer('postes', $d);
             }
             $m = $d['membre_id'] ? membre($d['membre_id']) : null;
-            journal($p['id'] ? 'Poste modifié' : 'Poste créé', ($d['titre'] ?? $p['titre']) . ' · ' . $p['unite'], $m ? 'Titulaire : ' . designation($m, true) . ($d['tempo'] ? ' (tempo)' : '') : 'Poste vacant');
+            $x = personnages()[$d['personnage_id'] ?? 0] ?? null;
+            journal($p['id'] ? 'Poste modifié' : 'Poste créé', ($d['titre'] ?? $p['titre']) . ' · ' . $p['unite'], $m ? 'Titulaire : ' . designation($m, true) . ($d['tempo'] ? ' (tempo)' : '') : ($x ? 'Personnage RP : ' . designation_perso($x) : 'Poste vacant'));
         });
         message('ok', 'L’organigramme est à jour.');
         rediriger(url('organisation'));
@@ -67,7 +75,7 @@ if ($erreur !== '') {
 }
 echo '<form method="post" class="formulaire">', champ_jeton(), choix('membre_id', 'Titulaire', $possibles, $p['membre_id'], false, 'Poste vacant');
 if ($admin) {
-    echo choix('unite_id', 'Unité', array_column(unites(), 'nom', 'id'), $p['unite_id'], true), saisie('titre', 'Intitulé affiché', $p['titre'], ['required' => 1, 'maxlength' => 100]),
+    echo choix('personnage_id', 'Ou personnage RP', array_map('designation_perso', personnages()), $p['personnage_id'], false, 'Aucun'), choix('unite_id', 'Unité', array_column(unites(), 'nom', 'id'), $p['unite_id'], true), saisie('titre', 'Intitulé affiché', $p['titre'], ['required' => 1, 'maxlength' => 100]),
         choix('fonction', 'Fonction (donne les droits)', FONCTIONS, $p['fonction'], true), choix('grade_id', 'Grade prévu pour le poste', array_column(grades(), 'code', 'id'), $p['grade_id'], false, 'Aucun'),
         saisie('ordre', 'Ordre d’affichage', $p['ordre'], ['type' => 'number', 'min' => 0, 'max' => 99999]);
 }

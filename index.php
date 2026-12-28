@@ -8,13 +8,14 @@ if (!installe()) {
     exit;
 }
 
-const PAGES = ['connexion', 'inscription', 'attente', 'deconnexion', 'mot-de-passe', 'accueil', 'organisation', 'poste', 'postes', 'medailles', 'effectif', 'membre',
+const PAGES = ['connexion', 'inscription', 'attente', 'deconnexion', 'mot-de-passe', 'accueil', 'organisation', 'poste', 'personnage', 'postes', 'medailles', 'effectif', 'membre',
     'membre-edition', 'documents', 'document', 'document-edition', 'corbeille', 'promotions', 'propositions', 'promouvoir', 'decerner', 'annonce',
     'radio', 'blacklist', 'import', 'tableau', 'admin', 'comptes', 'referentiel', 'journal'];
 
 ob_start();
 try {
     entetes_securite();
+    mettre_a_jour_base();
     demarrer_session();
 
     $page_courante = param('p') ?: 'accueil';

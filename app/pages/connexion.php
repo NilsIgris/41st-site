@@ -16,7 +16,7 @@ if (est_post()) {
 debut('Connexion', '', '', '', true);
 ?>
 <div class="connexion">
-<div class="connexion-tete"><img src="assets/img/logo-41.png" alt="" width="150" height="150"><h1>41st Légion d’Élite</h1><p>Voir et savoir pour la gloire</p></div>
+<div class="connexion-tete"><img src="<?= LOGO ?>" alt="" width="190" height="190"><h1>41st Légion d’Élite</h1><p>Voir et savoir pour la gloire</p></div>
 <form method="post" class="connexion-form"><?= champ_jeton() ?>
 <?php afficher_messages(); if ($erreur !== ''): ?><p class="message erreur" role="alert"><?= h($erreur) ?></p><?php endif ?>
 <?= saisie('identifiant', 'Matricule', champ('identifiant', 60), ['required' => 1, 'autofocus' => 1, 'autocomplete' => 'username', 'maxlength' => 60, 'placeholder' => '55-50']) ?>

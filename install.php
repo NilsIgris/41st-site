@@ -147,9 +147,12 @@ function reprendre_donnees(array $s, string $admin, string $mdp): void
         }
         modifier('documents', $id, ['corps' => preg_replace_callback('/\[image:(\d+)\|/', static fn($m) => '[image:' . $ids[(int) $m[1]] . '|', $doc['corps'])]);
     }
+    donnees_v2();
+    inserer('reglages', ['cle' => 'version_base', 'valeur' => (string) VERSION_BASE]);
     $identifiant = normaliser_identifiant($admin);
     $lie = $mb[$identifiant] ?? null;
-    $m = $lie ? membre($lie) : null;
+    $m = $lie ? membre((int) $lie) : null;
+    $lie = $m ? $lie : null;
     inserer('comptes', ['identifiant' => $identifiant, 'nom' => $m ? '' : mb_substr(trim($admin), 0, 60), 'mot_de_passe' => password_hash($mdp, PASSWORD_DEFAULT),
         'membre_id' => $m && !$m['ancien'] ? $lie : null, 'staff' => $m && $m['categorie'] === 'sup' ? 0 : 1, 'doit_changer' => 0, 'cree_le' => $maintenant]);
     inserer('journal', ['le' => $maintenant, 'nom' => 'Système', 'action' => 'Installation', 'objet' => 'Version ' . VERSION, 'detail' => '']);
