@@ -10,7 +10,7 @@ if (!installe()) {
 
 const PAGES = ['connexion', 'inscription', 'attente', 'deconnexion', 'mot-de-passe', 'accueil', 'organisation', 'poste', 'personnage', 'postes', 'medailles', 'effectif', 'membre',
     'membre-edition', 'documents', 'document', 'document-edition', 'corbeille', 'promotions', 'propositions', 'promouvoir', 'decerner', 'annonce',
-    'radio', 'blacklist', 'import', 'tableau', 'admin', 'comptes', 'referentiel', 'journal'];
+    'radio', 'blacklist', 'import', 'tableau', 'admin', 'comptes', 'permissions', 'permission-set', 'referentiel', 'journal'];
 
 ob_start();
 try {

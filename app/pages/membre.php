@@ -28,7 +28,7 @@ if (est_moi($m)) {
 if (!$m['ancien'] && est_grade() && (!est_moi($m) || est_admin())) {
     $actions .= bouton(url('promouvoir', ['membre' => $m['id']]), 'Promotion', 'primary') . bouton(url('decerner', ['membre' => $m['id']]), 'Médaille');
 }
-if (est_admin()) {
+if (peut_modifier_fiche($m)) {
     $actions .= bouton(url('membre-edition', ['id' => $m['id']]), 'Modifier la fiche');
 }
 $oui = static fn($v) => $v ? '<span class="oui">Oui</span>' : '<span class="non">Non</span>';
@@ -65,6 +65,23 @@ if ($sensible) {
             echo '<li>', $r['en_cours'] ? pastille('En cours', 'attention') : pastille('De retour', 'ok'), ' ', $r['debut'] ? 'du ' . h(date_fr($r['debut'])) . ' ' : '', $r['fin'] ? 'au ' . h(date_fr($r['fin'])) . ' ' : '', h($r['motif']), '</li>';
         }
         echo '</ul>';
+    }
+}
+if (est_moi($m) || est_admin()) {
+    $compte = ligne('SELECT id, staff FROM {comptes} WHERE membre_id = ?', [$m['id']]);
+    $miens = $m['ancien'] ? [] : (sets_des_membres()[(int) $m['id']] ?? []);
+    $base = role_de(['compte' => $compte ?? ['staff' => 0], 'membre' => $m]);
+    $modifiable = est_admin() && !est_moi($m) && !$m['ancien'];
+    echo '<h2>Permissions</h2><ul class="simple"><li><div><strong>', h(ROLES[$base]), '</strong><small>', !empty($compte['staff']) ? 'Rôle Staff' : 'De base, par son grade et son poste', '</small></div></li>';
+    foreach ($miens as $s) {
+        echo '<li><div><strong>', h($s['nom']), '</strong><small>', h($s['systeme'] ? 'Tous les droits' : implode(', ', array_map(static fn($d) => DROITS[$d][0] ?? $d, explode(',', $s['droits'])))), '</small></div>',
+            $modifiable ? '<form method="post" action="' . h(url('permissions')) . '">' . champ_jeton() . '<input type="hidden" name="action" value="retirer"><input type="hidden" name="retour" value="membre"><input type="hidden" name="membre" value="' . (int) $m['id'] . '"><input type="hidden" name="set" value="' . (int) $s['id'] . '"><button class="btn">Retirer</button></form>' : '', '</li>';
+    }
+    echo '</ul>';
+    $donnables = $modifiable ? array_filter(array_column(lignes('SELECT id, nom, systeme FROM {sets} ORDER BY systeme DESC, nom'), null, 'id'), static fn($s) => !isset($miens[(int) $s['id']]) && !($s['systeme'] && $base === 'admin')) : [];
+    if ($donnables) {
+        echo '<form method="post" class="relier espace-court" action="', h(url('permissions')), '">', champ_jeton(), '<input type="hidden" name="action" value="donner"><input type="hidden" name="retour" value="membre"><input type="hidden" name="membre" value="', (int) $m['id'], '">',
+            choix('set', 'Ajouter un set', array_column($donnables, 'nom', 'id'), '', true, 'Choisir'), '<button class="btn">Ajouter</button></form>';
     }
 }
 echo '</section><section class="panneau"><h2>Décorations</h2>';

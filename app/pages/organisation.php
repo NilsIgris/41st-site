@@ -1,7 +1,7 @@
 <?php
 if (!defined('SITE41')) { http_response_code(404); exit; }
 
-$admin = est_admin();
+$admin = a_droit('organigramme');
 $par_unite = [];
 foreach (lignes(SQL_POSTES . ' ORDER BY p.ordre, p.id') as $p) {
     $par_unite[(int) $p['unite_id']][] = $p;
@@ -55,5 +55,5 @@ if ($autres) {
 }
 echo '</div></div>';
 $b = bloc('organisation');
-echo '<section class="texte espace"><h2>', h($b['titre']), '</h2>', mettre_en_forme($b['contenu']), $admin ? '<a class="mini" href="' . url('referentiel', ['t' => 'blocs', 'id' => $b['id']]) . '">Modifier</a>' : '', '</section>';
+echo '<section class="texte espace"><h2>', h($b['titre']), '</h2>', mettre_en_forme($b['contenu']), a_droit('contenu') ? '<a class="mini" href="' . url('referentiel', ['t' => 'blocs', 'id' => $b['id']]) . '">Modifier</a>' : '', '</section>';
 fin();

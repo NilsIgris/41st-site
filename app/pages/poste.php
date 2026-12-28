@@ -4,7 +4,7 @@ if (!defined('SITE41')) { http_response_code(404); exit; }
 $id = param_id();
 $p = $id ? ligne(SQL_POSTES . ' WHERE p.id = ?', [$id]) : null;
 if (!$p) {
-    exiger(est_admin());
+    exiger(a_droit('organigramme'));
     if ($id) {
         throw new Introuvable('Ce poste n’existe plus.');
     }
@@ -16,7 +16,7 @@ if (!$p) {
         'ordre' => 10 + (int) valeur('SELECT MAX(ordre) FROM {postes} WHERE unite_id = ?', [$un['id']])];
 }
 exiger(peut_affecter($p));
-$admin = est_admin();
+$admin = a_droit('organigramme');
 $possibles = options_membres(affectables($p));
 $ancien_titulaire = $p['membre_id'] ? membre((int) $p['membre_id']) : null;
 $erreur = '';

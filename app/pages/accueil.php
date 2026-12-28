@@ -1,7 +1,7 @@
 <?php
 if (!defined('SITE41')) { http_response_code(404); exit; }
 
-$modif = static fn(array $b) => est_admin() ? crayon(url('referentiel', ['t' => 'blocs', 'id' => $b['id']]), 'Modifier ce texte') : '';
+$modif = static fn(array $b) => a_droit('contenu') ? crayon(url('referentiel', ['t' => 'blocs', 'id' => $b['id']]), 'Modifier ce texte') : '';
 $intro = bloc('accueil_intro');
 debut('Accueil', '', '', '', true);
 ?>

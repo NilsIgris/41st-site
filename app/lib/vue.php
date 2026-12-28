@@ -26,7 +26,7 @@ function rubrique_de(string $page): string
 {
     $r = ['poste' => 'organisation', 'personnage' => 'effectif', 'membre' => 'effectif', 'membre-edition' => 'effectif', 'promouvoir' => 'promotions', 'decerner' => 'medailles',
         'annonce' => 'promotions', 'propositions' => 'promotions', 'document' => 'documents', 'document-edition' => 'documents', 'corbeille' => 'documents',
-        'comptes' => 'admin', 'referentiel' => 'admin', 'journal' => 'admin', 'import' => 'admin'];
+        'comptes' => 'admin', 'referentiel' => 'admin', 'journal' => 'admin', 'import' => 'admin', 'permissions' => 'admin', 'permission-set' => 'admin'];
     return $r[$page] ?? $page;
 }
 

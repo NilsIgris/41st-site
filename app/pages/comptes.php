@@ -59,7 +59,7 @@ if (est_post()) {
         }
         $ident = transaction(static fn() => relier_compte((int) champ_id('compte'), $mid));
         $m = membre($mid);
-        message('ok', designation($m, true) . ' a maintenant les droits de son grade : ' . ROLES[role_de(['compte' => ['staff' => 0], 'membre' => $m])] . '. Son identifiant de connexion est ' . $ident . '.');
+        message('ok', designation($m, true) . ' a maintenant les droits de son grade : ' . ROLES[role_de(['compte' => ['staff' => 0], 'membre' => $m, 'droits' => droits_des_sets(sets_des_membres()[$mid] ?? [])])] . '. Son identifiant de connexion est ' . $ident . '.');
     } else {
         $c = ligne('SELECT * FROM {comptes} WHERE id = ?', [(int) champ_id('compte')]);
         if (!$c) {
@@ -114,7 +114,7 @@ foreach (lignes('SELECT * FROM {comptes} ORDER BY identifiant') as $c) {
 }
 $membres = membres_actuels();
 $sans = array_filter($membres, static fn($m) => !isset($comptes[(int) $m['id']]));
-debut('Comptes', 'Administration', 'Les droits suivent le grade et le poste du membre : rien à régler ici, sauf le rôle Staff.', bouton(url('admin'), 'Retour'));
+debut('Comptes', 'Administration', 'Les droits de base suivent le grade et le poste. Pour en ajouter à un membre, passe par Permissions.', bouton(url('permissions'), 'Permissions', 'primary') . bouton(url('admin'), 'Retour'));
 if ($provisoires) {
     $t = implode("\n", array_map(static fn($p) => $p[0] . ' : identifiant ' . $p[1] . ', mot de passe provisoire ' . $p[2], $provisoires));
     echo '<section class="provisoires"><h2>Mots de passe provisoires</h2><p>Affichés une seule fois. Transmets chacun en privé : il sera changé à la première connexion.</p><textarea id="prov" readonly rows="', min(16, count($provisoires) + 1), '" aria-label="Mots de passe provisoires">', "\n", h($t), '</textarea><button type="button" class="btn primary" data-copier="prov" hidden>Tout copier</button></section>';
@@ -155,8 +155,9 @@ $etat = static fn(array $c) => (!$c['actif'] ? pastille('Bloqué', 'alerte') : (
 echo '<div class="scroll"><table class="cartes"><thead><tr><th>Membre</th><th>Identifiant</th><th>Niveau d’accès</th><th>Compte</th><th>Dernière connexion</th><th></th></tr></thead><tbody>';
 foreach ($membres as $m) {
     $c = $comptes[(int) $m['id']] ?? null;
-    $role = role_de(['compte' => $c ?? ['staff' => 0], 'membre' => $m]);
-    echo '<tr><td>', lien_membre($m, true), '</td><td class="code">', h($c['identifiant'] ?? identifiant_membre($m)), '</td><td>', h(ROLES[$role]), '</td><td>', $c ? $etat($c) : pastille('Aucun', 'neutre'), '</td><td class="nb">', $c && $c['dernier_acces'] ? h(date_fr($c['dernier_acces'])) : '', '</td><td>',
+    $sets = sets_des_membres()[(int) $m['id']] ?? [];
+    $role = role_de(['compte' => $c ?? ['staff' => 0], 'membre' => $m, 'droits' => droits_des_sets($sets)]);
+    echo '<tr><td>', lien_membre($m, true), '</td><td class="code">', h($c['identifiant'] ?? identifiant_membre($m)), '</td><td>', h(ROLES[$role]), $sets ? '<small>+ ' . h(implode(', ', array_column($sets, 'nom'))) . '</small>' : '', '</td><td>', $c ? $etat($c) : pastille('Aucun', 'neutre'), '</td><td class="nb">', $c && $c['dernier_acces'] ? h(date_fr($c['dernier_acces'])) : '', '</td><td>',
         $c ? $gestion($c) : '<form method="post">' . champ_jeton() . '<input type="hidden" name="action" value="creer"><input type="hidden" name="membre" value="' . (int) $m['id'] . '"><button class="btn">Créer</button></form>', '</td></tr>';
 }
 echo '</tbody></table></div><section class="espace"><h2>Comptes Staff hors registre</h2>';

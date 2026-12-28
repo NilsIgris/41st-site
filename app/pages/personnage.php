@@ -1,7 +1,7 @@
 <?php
 if (!defined('SITE41')) { http_response_code(404); exit; }
 
-exiger(est_admin());
+exiger(a_droit('effectif'));
 $id = param_id();
 $x = $id ? (personnages()[$id] ?? null) : ['id' => 0, 'titre' => '', 'matricule' => '', 'nom' => '', 'grade_id' => null, 'joueurs' => [], 'postes' => [], 'ordre' => 10 + (int) valeur('SELECT MAX(ordre) FROM {personnages}')];
 if (!$x) {

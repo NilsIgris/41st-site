@@ -498,3 +498,20 @@ dt { flex: none; }
 .deux-col.fiche { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
 @media (min-width: 900px) { .deux-col.fiche { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; } }
 .cartes td::before { font-family: var(--font-body); font-weight: 400; }
+
+/* Permissions */
+.sets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 1.1rem; }
+.set { display: grid; gap: .8rem; align-content: start; }
+.set > h2 { margin-bottom: 0; }
+.set h3.wt { font: 600 .9rem/1.3 var(--font-body); margin-top: .3rem; }
+.set:first-child { border-top: 4px solid var(--accent); }
+.set .relier { margin-top: .3rem; padding-top: .9rem; border-top: 1px solid var(--line); }
+.droits { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.droits li { border: 1px solid var(--accent); color: var(--accent); padding: .1rem .6rem; font-size: .9rem; }
+.avec-retrait { padding-right: 0; }
+.avec-retrait form { display: flex; align-self: stretch; margin-block: -.32rem; }
+.avec-retrait button { border: 0; border-left: 1px solid var(--line); background: none; color: var(--muted); font-size: 1.25rem; line-height: 1; width: 2.1rem; cursor: pointer; }
+.avec-retrait button:hover { color: var(--danger); }
+.cases-droits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 1rem 1.6rem; padding: .5rem 0; }
+.cases-droits small { display: block; }
+.espace-court { margin-top: 1rem; }

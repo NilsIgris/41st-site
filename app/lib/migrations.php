@@ -3,7 +3,7 @@
    ce qui manque à une base plus ancienne. Chaque étape peut être rejouée sans effet de bord. */
 if (!defined('SITE41')) { http_response_code(404); exit; }
 
-const VERSION_BASE = 2;
+const VERSION_BASE = 3;
 
 /** Alphabet radio de l'OTAN et de l'OACI : mot officiel, prononciation pour un francophone. */
 const ALPHABET_OTAN = [
@@ -41,6 +41,9 @@ function mettre_a_jour_base(): void
     try {
         if (version_base() < 2) {
             base_v2();
+        }
+        if (version_base() < 3) {
+            base_v3();
         }
     } finally {
         valeur('SELECT RELEASE_LOCK(?)', [$verrou]);
@@ -115,4 +118,25 @@ function donnees_v2(): void
     $gnl = $grade('GNL');
     $luminara = inserer('personnages', ['titre' => 'Générale', 'nom' => 'Luminara Unduli', 'grade_id' => $gnl, 'ordre' => 20]);
     q("UPDATE {postes} SET personnage_id = ? WHERE fonction = 'jedi' AND grade_id = ? AND membre_id IS NULL AND personnage_id IS NULL ORDER BY ordre, id LIMIT 1", [$luminara, $gnl]);
+}
+
+/** Version 3 : sets de permissions. */
+function base_v3(): void
+{
+    $schema = require RACINE . '/app/schema.php';
+    foreach (['sets', 'membre_sets'] as $t) {
+        db()->exec(sql('CREATE TABLE IF NOT EXISTS {' . $t . '} (' . $schema[$t] . ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'));
+    }
+    transaction(static function () {
+        donnees_v3();
+        q("REPLACE INTO {reglages} (cle, valeur) VALUES ('version_base', '3')");
+        inserer('journal', ['le' => maintenant(), 'nom' => 'Système', 'action' => 'Mise à jour de la base', 'objet' => 'Version 3', 'detail' => 'Sets de permissions']);
+    });
+}
+
+function donnees_v3(): void
+{
+    if (!valeur('SELECT id FROM {sets} WHERE systeme = 1')) {
+        inserer('sets', ['nom' => 'Administrateur', 'description' => 'Accès complet au site, comme un officier supérieur ou un membre du staff.', 'droits' => 'admin', 'systeme' => 1]);
+    }
 }

@@ -176,6 +176,7 @@ function utilisateur(bool $recharger = false): ?array
             }
             $u = ['compte' => $c, 'membre' => $m && !$m['ancien'] ? $m : null];
             $u['postes'] = $u['membre'] ? postes_de((int) $m['id']) : [];
+            $u['droits'] = $u['membre'] ? droits_des_sets(sets_des_membres()[(int) $m['id']] ?? []) : [];
             $u['role'] = role_de($u);
         }
     }

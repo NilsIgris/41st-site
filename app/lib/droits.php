@@ -9,7 +9,8 @@
      aucun     compte inscrit mais pas encore relié à une fiche : n'ouvre aucune page
      jedi      promeut dans toute la légion, dans la limite du poste occupé (art. 17)
    Le POSTE (organigramme) donne le périmètre : la section, la compagnie ou la légion.
-   « Staff » est attribué sur le compte et vaut administrateur. */
+   « Staff » est attribué sur le compte et vaut administrateur.
+   Les SETS DE PERMISSIONS s'ajoutent à ces droits de base, membre par membre. Ils ne retirent jamais rien. */
 if (!defined('SITE41')) { http_response_code(404); exit; }
 
 const ROLES = [
@@ -17,9 +18,45 @@ const ROLES = [
     'hdr' => 'Homme du rang', 'jedi' => 'Jedi', 'aucun' => 'Sans droits',
 ];
 
+/** Permissions que l'on peut mettre dans un set. « admin » est réservé au set Administrateur. */
+const DROITS = [
+    'commandement' => ['Données de commandement', 'Tableau de bord, blâmes, notes, anciens membres et documents réservés aux officiers.'],
+    'effectif' => ['Gérer l’effectif', 'Ajouter et modifier les fiches, blâmes et notes compris, les personnages RP et la réserve.'],
+    'organigramme' => ['Gérer l’organigramme', 'Unités, postes et titulaires.'],
+    'documents' => ['Gérer tous les documents', 'Ajouter, modifier et supprimer dans toutes les rubriques.'],
+    'proposer' => ['Proposer', 'Proposer des promotions et des médailles.'],
+    'promotions' => ['Promouvoir', 'Promouvoir dans toute la légion, sauf aux grades d’officier supérieur et chez les Jedi.'],
+    'medailles' => ['Décerner les médailles', 'Toutes les classes, dans toute la légion.'],
+    'blacklist' => ['Voir la blacklist', 'Lecture seule.'],
+    'blacklist_gerer' => ['Gérer la blacklist', 'Voir, ajouter, modifier et retirer.'],
+    'contenu' => ['Modifier les textes', 'Accueil, page Organisation, fiches de poste et codes radio.'],
+];
+
+/** Sets de chaque membre : identifiant du membre => liste de sets. */
+function sets_des_membres(bool $recharger = false): array
+{
+    static $r = null;
+    if ($r === null || $recharger) {
+        $r = [];
+        foreach (lignes('SELECT ms.membre_id, s.* FROM {membre_sets} ms JOIN {sets} s ON s.id = ms.set_id ORDER BY s.systeme DESC, s.nom') as $l) {
+            $r[(int) $l['membre_id']][(int) $l['id']] = $l;
+        }
+    }
+    return $r;
+}
+
+function droits_des_sets(array $sets): array
+{
+    $d = [];
+    foreach ($sets as $s) {
+        $d = array_merge($d, explode(',', $s['droits']));
+    }
+    return array_values(array_unique($d));
+}
+
 function role_de(array $u): string
 {
-    if ($u['compte']['staff']) {
+    if ($u['compte']['staff'] || (!empty($u['membre']) && in_array('admin', $u['droits'] ?? [], true))) {
         return 'admin';
     }
     $cat = $u['membre']['categorie'] ?? null;
@@ -42,27 +79,46 @@ function est_admin(): bool
     return (utilisateur()['role'] ?? '') === 'admin';
 }
 
-/** Officier ou administrateur : accès aux données de commandement. */
-function est_officier(): bool
+/** Permission reçue par un set. Un administrateur les a toutes. */
+function a_droit(string $droit): bool
+{
+    return est_admin() || (!sans_droits() && in_array($droit, utilisateur()['droits'] ?? [], true));
+}
+
+/** Administrateur par son grade ou le rôle Staff, sans passer par un set. */
+function admin_de_base(array $m, ?array $compte = null): bool
+{
+    return $m['categorie'] === 'sup' || !empty($compte['staff']);
+}
+
+/** Officier par son grade, ou administrateur. */
+function a_rang_officier(): bool
 {
     return in_array(utilisateur()['role'] ?? '', ['admin', 'officier'], true);
 }
 
-function est_grade(): bool
+/** Accès aux données de commandement : officier, administrateur ou permission. */
+function est_officier(): bool
 {
-    return in_array(utilisateur()['role'] ?? '', ['admin', 'officier', 'sousoff', 'jedi'], true);
+    return a_rang_officier() || a_droit('commandement');
 }
 
-/** Blacklist : à partir de sous-officier. */
+function est_grade(): bool
+{
+    return in_array(utilisateur()['role'] ?? '', ['admin', 'officier', 'sousoff', 'jedi'], true)
+        || a_droit('proposer') || a_droit('promotions') || a_droit('medailles');
+}
+
+/** Blacklist : à partir de sous-officier, ou par permission. */
 function peut_voir_blacklist(): bool
 {
-    return in_array(utilisateur()['role'] ?? '', ['admin', 'officier', 'sousoff'], true);
+    return in_array(utilisateur()['role'] ?? '', ['admin', 'officier', 'sousoff'], true) || a_droit('blacklist') || a_droit('blacklist_gerer');
 }
 
 function exiger(bool $condition): void
 {
     if (!$condition) {
-        throw new AccesRefuse('Ton grade ou ton poste ne donne pas accès à cette page ou à cette action.');
+        throw new AccesRefuse('Ni ton grade, ni ton poste, ni tes permissions ne donnent accès à cette page ou à cette action.');
     }
 }
 
@@ -137,7 +193,7 @@ function rubriques_documents(): array
 {
     $u = utilisateur();
     $avec_docs = array_keys(array_filter(specialites(), static fn($s) => $s['documents']));
-    if (est_admin()) {
+    if (a_droit('documents')) {
         return array_merge([0], $avec_docs);
     }
     if (!$u || !in_array($u['role'], ['officier', 'sousoff'], true)) {
@@ -170,7 +226,7 @@ function peut_modifier_document(array $d): bool
     if (!$u || $d['supprime_le'] !== null || !peut_voir_document($d) || !in_array((int) $d['specialite_id'], rubriques_documents(), true)) {
         return false;
     }
-    if (est_officier()) {
+    if (a_rang_officier() || a_droit('documents')) {
         return true;
     }
     // Sous-officier : ses propres documents ; le chef de section tient à jour ceux de sa spécialité (art. 12).
@@ -180,7 +236,7 @@ function peut_modifier_document(array $d): bool
 
 function peut_supprimer_document(array $d): bool
 {
-    return est_officier() && $d['supprime_le'] === null && in_array((int) $d['specialite_id'], rubriques_documents(), true);
+    return (a_rang_officier() || a_droit('documents')) && peut_voir_document($d) && $d['supprime_le'] === null && in_array((int) $d['specialite_id'], rubriques_documents(), true);
 }
 
 /** Droit de regard des ARC (art. 16) : consultatif, à partir de sous-officier. */
@@ -248,6 +304,9 @@ function refus_promotion(array $m, array $grade): ?string
     if ($m['categorie'] === 'jedi') {
         return 'La promotion d’un Jedi relève du commandement.';
     }
+    if (a_droit('promotions')) {
+        return $grade['categorie'] === 'sup' ? 'Seul un administrateur nomme un officier supérieur.' : null;
+    }
     if ($u['role'] === 'jedi') {
         // Art. 17 : jamais au-dessus du grade du poste réellement occupé.
         $plafonds = array_filter(array_map(static fn($p) => $p['grade_ordre'] === null ? null : (int) $p['grade_ordre'], postes_de((int) $m['id'])), static fn($o) => $o !== null);
@@ -277,7 +336,7 @@ function refus_promotion(array $m, array $grade): ?string
 /** L'officier exécutif de la légion doit avoir l'accord du responsable de compagnie (art. 7). */
 function accord_compagnie_requis(): bool
 {
-    return !est_admin() && a_fonction(['oe_legion']) && !a_fonction(['cmd_legion', 'second']);
+    return !a_droit('promotions') && a_fonction(['oe_legion']) && !a_fonction(['cmd_legion', 'second']);
 }
 
 /* ---------- Médailles ---------- */
@@ -301,6 +360,9 @@ function refus_medaille(array $m, array $med, array $deja): ?string
     }
     if (est_moi($m)) {
         return 'Personne ne se décore soi-même.';
+    }
+    if (a_droit('medailles')) {
+        return null;
     }
     if (!in_array($u['role'], ['officier', 'sousoff'], true)) {
         return 'Ton grade ne permet pas de décerner une médaille.';
@@ -331,7 +393,7 @@ function refus_medaille(array $m, array $med, array $deja): ?string
 /** Un officier de compagnie affecte dans ses sections, sauf au poste de chef de section (art. 9 et 10). */
 function peut_affecter(array $poste): bool
 {
-    if (est_admin()) {
+    if (a_droit('organigramme')) {
         return true;
     }
     return (utilisateur()['role'] ?? '') === 'officier'
@@ -341,10 +403,37 @@ function peut_affecter(array $poste): bool
 
 function affectables(array $poste): array
 {
-    if (est_admin()) {
+    if (a_droit('organigramme')) {
         return membres_actuels();
     }
     $unites = mes_unites(['co', 'oe_cie']);
     return array_filter(membres_actuels(), static fn($m) => in_array($m['categorie'], ['hdr', 'sousoff'], true)
         && (!postes_de((int) $m['id']) || dans_unites($m, $unites)));
+}
+
+/* ---------- Effectif ---------- */
+
+/** Ce membre est-il administrateur du site, par son grade, son compte ou un set ? */
+function est_administrateur(array $m): bool
+{
+    return $m['categorie'] === 'sup' || in_array('admin', droits_des_sets(sets_des_membres()[(int) $m['id']] ?? []), true)
+        || (bool) valeur('SELECT staff FROM {comptes} WHERE membre_id = ?', [$m['id']]);
+}
+
+/** La permission « Gérer l'effectif » ne touche ni à sa propre fiche, ni à celle d'un administrateur. */
+function peut_modifier_fiche(array $m): bool
+{
+    return est_admin() || (a_droit('effectif') && !est_moi($m) && !est_administrateur($m));
+}
+
+/** Grades que l'utilisateur peut choisir sur une fiche. Le changer demande la permission de promouvoir. */
+function grades_de_fiche(array $m): array
+{
+    if (est_admin()) {
+        return grades();
+    }
+    if (a_droit('promotions')) {
+        return array_filter(grades(), static fn($g) => (int) $g['id'] === (int) $m['grade_id'] || !in_array($g['categorie'], ['sup', 'jedi'], true));
+    }
+    return array_filter(grades(), static fn($g) => $m['id'] ? (int) $g['id'] === (int) $m['grade_id'] : $g['categorie'] === 'hdr');
 }

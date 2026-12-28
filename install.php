@@ -148,6 +148,7 @@ function reprendre_donnees(array $s, string $admin, string $mdp): void
         modifier('documents', $id, ['corps' => preg_replace_callback('/\[image:(\d+)\|/', static fn($m) => '[image:' . $ids[(int) $m[1]] . '|', $doc['corps'])]);
     }
     donnees_v2();
+    donnees_v3();
     inserer('reglages', ['cle' => 'version_base', 'valeur' => (string) VERSION_BASE]);
     $identifiant = normaliser_identifiant($admin);
     $lie = $mb[$identifiant] ?? null;

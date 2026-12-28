@@ -265,7 +265,8 @@ function relier_compte(int $compte_id, int $membre_id): string
 function garantir_admin(): void
 {
     $n = (int) valeur("SELECT COUNT(*) FROM {comptes} c LEFT JOIN {membres} m ON m.id = c.membre_id LEFT JOIN {grades} g ON g.id = m.grade_id
-        WHERE c.actif = 1 AND (c.staff = 1 OR (m.ancien = 0 AND g.categorie = 'sup'))");
+        WHERE c.actif = 1 AND (c.staff = 1 OR (m.ancien = 0 AND (g.categorie = 'sup'
+            OR EXISTS (SELECT 1 FROM {membre_sets} ms JOIN {sets} s ON s.id = ms.set_id WHERE ms.membre_id = m.id AND s.droits = 'admin'))))");
     if ($n === 0) {
         throw new ErreurMetier('Opération refusée : elle laisserait le site sans aucun administrateur.');
     }

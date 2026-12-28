@@ -6,7 +6,7 @@ foreach (lignes('SELECT * FROM {codes_radio} ORDER BY ordre, id') as $c) {
     $rub[$c['rubrique']][] = $c;
 }
 debut('Codes radio', 'Transmissions', 'Les codes à utiliser sur les fréquences de la légion, et l’alphabet militaire pour épeler un nom ou un matricule.',
-    est_admin() ? bouton(url('referentiel', ['t' => 'codes_radio']), 'Modifier les codes') : '');
+    a_droit('contenu') ? bouton(url('referentiel', ['t' => 'codes_radio']), 'Modifier les codes') : '');
 echo '<div class="radio">';
 foreach ($rub as $nom => $codes) {
     // Une rubrique dont tous les codes font une lettre s'affiche en alphabet.

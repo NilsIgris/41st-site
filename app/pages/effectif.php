@@ -20,7 +20,7 @@ if ($f['tri'] === 'promo') {
     $ordre = array_flip(array_keys(specialites()));
     usort($l, static fn($a, $b) => ($ordre[$a['specialite_id']] ?? 999) <=> ($ordre[$b['specialite_id']] ?? 999));
 }
-debut('Effectif', 'Registre de la légion', count(membres_actuels()) . ' membres au registre.', est_admin() ? bouton(url('membre-edition'), 'Ajouter un membre', 'primary') : '');
+debut('Effectif', 'Registre de la légion', count(membres_actuels()) . ' membres au registre.', a_droit('effectif') ? bouton(url('membre-edition'), 'Ajouter un membre', 'primary') . bouton(url('referentiel', ['t' => 'reserves']), 'Réserve') : '');
 $statuts = ['Actif' => 'Actif', 'En absence' => 'En absence', 'Réserve' => 'Réserve'] + ($off ? ['Ancien' => 'Anciens membres'] : []);
 echo '<form method="get" class="filtres"><input type="hidden" name="p" value="effectif">',
     '<label class="champ"><span>Rechercher</span><input type="search" name="q" value="', h($f['q']), '" placeholder="Nom, matricule, poste ou Steam ID" data-filtre="registre"></label>',
@@ -43,12 +43,12 @@ if (!$l) {
     }
     echo '</tbody></table></div><p class="vide" id="registre-vide" hidden>Aucun membre ne correspond.</p>';
 }
-if (personnages() || est_admin()) {
+if (personnages() || a_droit('effectif')) {
     echo '<section class="groupe" id="personnages"><div class="group-title avec-action"><div><h2>Personnages RP</h2><p class="muted">Des rôles du RP, joués par des membres de l’effectif. Ils ne comptent pas dans le registre et n’ouvrent aucun droit sur le site.</p></div>',
-        est_admin() ? bouton(url('personnage'), 'Ajouter un personnage') : '', '</div><div class="persos">';
+        a_droit('effectif') ? bouton(url('personnage'), 'Ajouter un personnage') : '', '</div><div class="persos">';
     foreach (personnages() as $x) {
         echo '<article class="carte-perso"><div class="carte-tete"><div><h3>', h(designation_perso($x)), '</h3><p class="muted">', $x['grade'] ? '<span class="grade">' . h($x['grade']) . '</span> ' : '', h(libelle_postes($x['postes']) ?: 'Sans poste'), '</p></div>',
-            est_admin() ? crayon(url('personnage', ['id' => $x['id']]), 'Modifier ' . $x['nom']) : '', '</div><div class="joueurs"><span class="wt">Joué par</span>',
+            a_droit('effectif') ? crayon(url('personnage', ['id' => $x['id']]), 'Modifier ' . $x['nom']) : '', '</div><div class="joueurs"><span class="wt">Joué par</span>',
             $x['joueurs'] ? implode('', array_map(static fn($j) => etiquette_membre($j), $x['joueurs'])) : '<span class="vacant">Non renseigné</span>', '</div></article>';
     }
     echo '</div></section>';

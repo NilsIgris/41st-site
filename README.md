@@ -1,6 +1,6 @@
 # 41st Légion d'Élite
 
-Site de la 41st Légion d'Élite (Nexus Community, Clone Wars RP) : effectif, organigramme, documents, promotions et médailles. Connexion par matricule, droits selon le grade et le poste.
+Site de la 41st Légion d'Élite (Nexus Community, Clone Wars RP) : effectif, organigramme, documents, promotions et médailles. Connexion par matricule, droits selon le grade et le poste, plus des sets de permissions.
 
 Il faut PHP 8.0 ou plus récent (`pdo_mysql`, `mbstring`, `fileinfo`) et une base MySQL 5.7+ ou MariaDB 10.3+. Rien à compiler.
 
@@ -45,6 +45,16 @@ Le **grade** donne le niveau, le **poste** donne la section ou la compagnie conc
 Les **personnages RP** (Gree, Luminara Unduli) sont des rôles joués par des membres de l'effectif. Ils n'ont ni fiche, ni compte, ni droits. Ils se gèrent en bas de la page Effectif.
 
 Le niveau d'un grade se règle dans **Administration, Grades**. Le rôle Staff se donne dans **Administration, Comptes**.
+
+### Sets de permissions
+
+Un set **ajoute** des droits à un membre sans changer son grade. Il ne retire jamais un droit de base. Seuls les administrateurs créent les sets et les donnent, dans **Administration, Permissions** ou sur la fiche du membre.
+
+- **Administrateur** est fourni : accès complet, comme un officier supérieur. Il ne se modifie pas et ne se supprime pas.
+- Les autres sets se composent en cochant des permissions. Un membre peut en avoir plusieurs. Modifier un set agit tout de suite sur tous ses membres.
+- Personne ne change ses propres permissions, et le site refuse de perdre son dernier administrateur.
+- « Gérer l'effectif » ne permet pas de changer un grade, ni de modifier sa propre fiche ou celle d'un administrateur.
+- Un membre qui quitte la légion perd ses sets.
 
 ## Sauvegarde
 

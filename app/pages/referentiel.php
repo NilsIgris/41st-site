@@ -1,7 +1,8 @@
 <?php
 if (!defined('SITE41')) { http_response_code(404); exit; }
 
-exiger(est_admin());
+$gardes = ['blocs' => 'contenu', 'codes_radio' => 'contenu', 'fiches_poste' => 'contenu', 'blacklist' => 'blacklist_gerer', 'reserves' => 'effectif', 'unites' => 'organigramme', 'postes' => 'organigramme'];
+exiger(isset($gardes[param('t')]) ? a_droit($gardes[param('t')]) : est_admin());
 /* Listes et textes modifiables. Chaque champ : [libellé, type, options].
    Types : texte, long, nombre, case, date, choix. */
 $opt = static fn(string $sql) => static fn() => array_column(lignes($sql), 'nom', 'id');
@@ -49,7 +50,7 @@ if ($t === 'postes' || $qui === '') {
     $l = $t === 'postes'
         ? lignes(SQL_POSTES . ' ORDER BY u.ordre, p.ordre, p.id')
         : lignes('SELECT * FROM {' . $t . '} ORDER BY ' . $tri);
-    debut($titre, 'Administration', $aide, bouton(url('admin'), 'Retour') . (!$fixe && $t !== 'postes' ? bouton(url('referentiel', ['t' => $t, 'id' => 'nouveau']), 'Ajouter', 'primary') : '') . (isset($retours[$t]) ? bouton(url($retours[$t]), 'Voir la page') : ''));
+    debut($titre, 'Administration', $aide, (est_admin() ? bouton(url('admin'), 'Retour') : '') . (!$fixe && $t !== 'postes' ? bouton(url('referentiel', ['t' => $t, 'id' => 'nouveau']), 'Ajouter', 'primary') : '') . (isset($retours[$t]) ? bouton(url($retours[$t]), 'Voir la page') : ''));
     if ($t === 'postes') {
         echo '<p class="info">Pour ajouter un poste, passe par la page Organisation.</p><div class="scroll"><table class="cartes"><thead><tr><th>Unité</th><th>Intitulé</th><th>Fonction</th><th>Grade prévu</th><th>Titulaire</th><th></th></tr></thead><tbody>';
         foreach ($l as $x) {

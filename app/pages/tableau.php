@@ -67,7 +67,7 @@ foreach ($tous as $m) {
 $attente = (int) valeur("SELECT COUNT(*) FROM {propositions} WHERE statut = 'attente'");
 
 debut('Tableau de bord', 'Officiers', 'Situation au ' . date('d/m/Y') . '. Tout est calculé à partir du registre et de l’organigramme.',
-    ($attente ? bouton(url('propositions'), pluriel($attente, 'proposition en attente', 'propositions en attente'), 'primary') : '') . (est_admin() ? bouton(url('referentiel', ['t' => 'reserves']), 'Gérer la réserve') : ''));
+    ($attente ? bouton(url('propositions'), pluriel($attente, 'proposition en attente', 'propositions en attente'), 'primary') : '') . (a_droit('effectif') ? bouton(url('referentiel', ['t' => 'reserves']), 'Gérer la réserve') : ''));
 $kpi = [['Clones', count($clones), ''], ['Jedi', count($tous) - count($clones), ''], ['Actifs', $par_statut['Actif'], 'Jedi compris'], ['En absence', $par_statut['En absence'], ''], ['Réserve', $par_statut['Réserve'], ''],
     ['Promotions', $promos30, 'sur 30 jours'], ['Membres blâmés', count($blames), ''], ['Décorations', $deco, 'anciens compris'], ['Alertes', count($alertes), '']];
 echo '<dl class="kpi">';
